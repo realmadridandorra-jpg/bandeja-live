@@ -196,7 +196,7 @@ select{background:#fff}
 .hh{margin:14px 2px 6px;color:var(--ink)}.hm{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 2px;border-bottom:1px solid var(--line);color:var(--ink)}.hm small{display:block;color:var(--mute)}.hw{font-size:12px;font-weight:700}.hw.a{color:var(--court)}.hw.b{color:#a16207}.hs{grid-column:1/-1;font-size:12px;color:var(--mute)}
 .uh small.es{display:block;margin-top:2px;color:var(--ball);font-weight:700;font-size:11px;white-space:nowrap}
 .acts{flex-wrap:wrap}.acts a.chip{text-decoration:none;display:inline-flex;align-items:center}
-.watch{margin:10px 0 0;line-height:1.5}.watch a{color:var(--court);font-weight:700}
+.watch{margin:10px 0 0;line-height:1.4;font-size:13px;color:var(--mute)}.watch a{color:var(--court);font-weight:700}
 .ggl{display:flex;flex-wrap:wrap;gap:12px;margin:10px 2px;font-size:13px;color:var(--ink)}.ggl span{display:flex;align-items:center;gap:6px}.gd{width:12px;height:12px;border-radius:4px;display:inline-block}.gd.a,.gg.a{background:#1f5cff;color:#fff}.gd.b,.gg.b{background:#e6f04a;color:#0a1f45}
 .ggs{margin:10px 0}.ggs b{display:block;margin:0 2px 6px;color:var(--ink)}.ggr{display:flex;flex-wrap:wrap;gap:5px}.gg{font:700 13px/1 "Barlow Condensed",sans-serif;padding:7px 7px;border-radius:8px;min-width:34px;text-align:center}.gg.aprox{opacity:.75;outline:2px dashed #ffffffaa;outline-offset:-3px}
 .hsearch{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:1px solid #ffffff33;background:#ffffff14;color:#fff;display:grid;place-items:center}.hsearch svg{width:20px;height:20px}
@@ -272,6 +272,27 @@ select{background:#fff}
 .bm.tbd2{border-style:dashed;cursor:default}.bm.tbd2 .bl{color:var(--onm)}.bm.tbd2 .bl.k{color:#fff;font-weight:600}
 .pfl{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 @media(prefers-reduced-motion:reduce){.live::before,.pt.flash{animation:none}.toast{transition:none}}
+
+/* ---- menos scroll ---- */
+.hero{min-height:96px!important;padding:12px 14px!important}.hero h2{font-size:21px!important;margin:4px 0!important;line-height:1.1}
+.court{margin:10px 4px 4px;font-size:16px}
+.up{grid-template-columns:58px minmax(0,1fr);gap:10px;padding:8px 0}
+.uh b{font-size:22px}.ur{margin-bottom:2px;font-size:12px}
+.upair{font-size:14px}.upair .star{min-height:24px}.vs{font-size:0;height:4px;margin:0}
+.board{padding:10px 10px 8px;margin-bottom:8px}
+details.mini{padding:10px 14px}details.mini summary{font-size:15px}
+.mapd{padding:0;overflow:hidden}.mapd summary{padding:12px 14px;color:#fff;cursor:pointer}.mapd[open] summary{border-bottom:1px solid #ffffff22}
+.rkmore{display:block;width:100%;margin:6px 0 4px}
+.cg+.cg{margin-top:2px}
+@media(min-width:900px){
+  .app{max-width:1040px}
+  #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}
+  #view>*{grid-column:1/-1}
+  #view>.cg,#view>.tr,#view>.pm{grid-column:auto}
+  .rkl{columns:2;column-gap:22px}.rkr{break-inside:avoid}.rkmore{column-span:all}
+  .qgrid{grid-template-columns:1fr 1fr}
+  .sheet>div{width:min(640px,100%)}
+}
 </style>
 </head>
 <body>
@@ -489,7 +510,7 @@ function nextLine(m,extra){const[pre,t]=hora(m.when);
 function courtsView(P){
   const by=new Map();for(const m of P){const c=tr(m.court)||'Pista';if(!by.has(c))by.set(c,[]);by.get(c).push(m)}
   return[...by.entries()].map(([c,ms])=>{const cur=ms.find(m=>m.status==='live')||ms[0];const i=ms.indexOf(cur),nx=ms[i+1];const rest=ms.length-i-2;
-    return`<div class="court">${esc(c)}</div>`+(cur.status==='live'?board(cur):`<section class="card list">${upRow(cur)}</section>`)+(nx?nextLine(nx,rest>0?rest:0):'')}).join('');
+    return`<div class="cg"><div class="court">${esc(c)}</div>`+(cur.status==='live'?board(cur):`<section class="card list">${upRow(cur)}</section>`)+(nx?nextLine(nx,rest>0?rest:0):'')+'</div>'}).join('');
 }
 function mrow(m){const[a,b]=m.teams;const sa=a.sets.join(' '),sb=b.sets.join(' ');
   return`<div class="mrow" data-match="${esc(m.id)}" data-tid="${esc(m.tid)}" data-year="${esc(m.year)}" data-st="${m.status}"><div class="p ${a.winner?'w':''}">${matchFav({teams:[a]})?'★ ':''}${esc(a.players.join(' / '))}${a.seed?` <small>(${esc(a.seed)})</small>`:''}</div><div class="s ${a.winner?'w':''}">${esc(sa)||(m.status==='live'?'<span class="live"></span>':'')}</div>
@@ -523,12 +544,12 @@ function rDirecto(){
     h+=`<p class="note">Toca un partido para ver sus estadísticas. Toca ☆ para seguir a una pareja.</p>`;
   }
   const nOn=store.get('bandeja-notify',false)&&canNotify()&&Notification.permission==='granted';
-  h+=`<details class="card" style="margin-top:6px"><summary>Favoritos y avisos</summary>
+  h+=`<details class="card mini" style="margin-top:6px"><summary>⭐ Favoritos y avisos</summary>
     ${FAV.size?`<div class="seg" style="flex-wrap:wrap">${[...FAV].map(f=>`<button class="chip" data-unfav="${esc(f)}" aria-label="Quitar ${esc(f)}">★ ${esc(titleName(f.replace(/\b\w/g,c=>c.toUpperCase())))} ✕</button>`).join('')}</div>`:'<p class="meta">Aún no sigues a nadie. Toca ☆ junto a una pareja en cualquier partido.</p>'}
     <button class="btn ${nOn?'ghost':'ball'}" id="notif" style="width:100%">${nOn?'Avisos activados ✓':'Avisarme de mis favoritos'}</button>
     ${nOn?'<button class="btn ghost sm" id="ptest" style="width:100%;margin-top:8px">Mandarme un aviso de prueba</button>':''}
     <p class="meta" style="margin-top:8px">Solo 3 avisos por partido de tus favoritos: cuando empieza, cuando una pareja gana un set y el resultado final. Llegan aunque tengas la app cerrada. En iPhone, abre la app desde la pantalla de inicio.</p></details>
-  <details class="card" id="cfgLive"><summary>Ajustes del directo</summary>
+  <details class="card mini" id="cfgLive"><summary>⚙️ Ajustes del directo</summary>
     <form id="cfgL"><label for="tid">Código del torneo</label><input id="tid" placeholder="FIP-2026-1234" value="${esc(CFG.id)}" autocomplete="off">
     <p class="meta" style="margin:6px 0 10px">Déjalo vacío: la app elige sola el torneo que se está jugando.</p>
     <label style="display:flex;gap:10px;align-items:center;font-weight:500;margin-bottom:12px"><input type="checkbox" id="dm" ${CFG.demo?'checked':''} style="width:22px;min-height:22px"> Modo demostración (partidos simulados)</label>
@@ -654,7 +675,7 @@ function card(t){
   <h3 style="margin-top:6px">${esc(t.name)}</h3><div class="meta"><span>${esc(t.city)}</span><span>${rng(t.start,t.end)}</span></div>
   ${r&&(r.m||r.f)?`<div class="fin">${fin(r.m,'Masc.')}${fin(r.f,'Fem.')}</div>`:''}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${s==='live'?`<button class="btn ball sm" data-golive="1">Ver en directo</button>`:''}${s!=='prox'?`<button class="btn ghost sm" data-godraw="${t.id}">Ver cuadro</button>`:''}</div>
-  ${t.end>=TODAY?`<p class="meta watch">📺 Hasta octavos: <a href="${YT}" target="_blank" rel="noopener">YouTube de Premier Padel</a> · Desde cuartos: <a href="${RB}" target="_blank" rel="noopener">Red Bull TV</a> (gratis) · Semis y final también en Movistar+ (Vamos)</p>`:''}
+  ${t.end>=TODAY?`<p class="watch">📺 <a href="${YT}" target="_blank" rel="noopener">YouTube</a> hasta octavos · <a href="${RB}" target="_blank" rel="noopener">Red Bull TV</a> desde cuartos</p>`:''}
   </div></article>`;
 }
 function pastRow(t){const r=RES[t.slug]||{},a=d0(t.start);
@@ -665,7 +686,7 @@ function rTorneos(){
   const up=CAL.filter(t=>tStatus(t)!=='fin'),allPast=CAL.filter(t=>tStatus(t)==='fin').reverse();
   let h=`<div class="seg" role="tablist" aria-label="Torneos"><button class="chip" data-tt="cal" aria-pressed="${TT==='cal'}">En juego y próximos (${up.length})</button><button class="chip" data-tt="past" aria-pressed="${TT==='past'}">Ya jugados (${allPast.length})</button></div>`;
   if(TT==='cal'){
-    h+=`<section class="card glass" style="padding:0;overflow:hidden;margin-bottom:14px"><div class="smap" data-map="season"></div></section>`+(up.length?up.map(card).join(''):'<div class="card empty">La temporada ha terminado.</div>');
+    h+=`<details class="card glass mapd" ${MAPOPEN?'open':''}><summary>🗺️ Mapa de la temporada</summary><div class="smap" data-map="season"></div></details>`+(up.length?up.map(card).join(''):'<div class="card empty">La temporada ha terminado.</div>');
   }else{
     const F=[['todos','Todos'],['Major','Major'],['P1','P1'],['P2','P2']];
     const past=allPast.filter(t=>tf==='todos'||t.cat===tf);
@@ -735,6 +756,8 @@ function rManual(){
 /* ---------- mapas (Leaflet + mapa de OpenStreetMap) ---------- */
 const MAPS={};
 function curT(){const id=LIVE&&LIVE.tournament&&LIVE.tournament.id;return CAL.find(c=>c.id===id)||CAL.find(c=>tStatus(c)==='live')||CAL.find(c=>tStatus(c)==='prox')||CAL[CAL.length-1]}
+let MAPOPEN=false;
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('mapd')){MAPOPEN=d.open;if(d.open){if(MAPS.season)MAPS.season.key='';mountMaps()}}},true);
 function mountMaps(){
   const phs=document.querySelectorAll('[data-map]');if(!phs.length)return;
   if(!window.L){setTimeout(mountMaps,400);return}
@@ -765,13 +788,13 @@ let RKD={"date":"23/11/2026","male":[[1,"Arturo Coello","ESP",20211,0],[1,"Agust
 function rRanking(){
   const top2=`<div class="seg" role="tablist" aria-label="Ranking"><button class="chip" data-rkv="fip" aria-pressed="${RK.v!=='tit'}">🏅 Ranking FIP</button><button class="chip" data-rkv="tit" aria-pressed="${RK.v==='tit'}">🏆 Títulos 2026</button></div>`;
   if(RK.v==='tit'){rTitulos();view.insertAdjacentHTML('afterbegin',top2);return}
-  const L=RKD[RK.g]||[],top=L[0]?L[0][3]:1;
+  const LA=RKD[RK.g]||[],L=RK.all?LA:LA.slice(0,10),top=LA[0]?LA[0][3]:1;
   const podium=[[L[1],2],[L[0],1],[L[2],3]].filter(z=>z[0]).map(([x,k])=>`<div class="pod p${k}">${av(x[1],x[2])}<b>${esc(x[1].split(' ').slice(0,2).join(' '))}</b><small>${x[3].toLocaleString('es-ES')} pts</small><i>${x[0]}</i></div>`).join('');
   view.innerHTML=top2+`<div class="seg" role="group" aria-label="Categoría"><button class="chip" data-rkg="male" aria-pressed="${RK.g==='male'}">Masculino</button><button class="chip" data-rkg="female" aria-pressed="${RK.g==='female'}">Femenino</button></div>
   <section class="card glass podw">${podium}</section>
   <section class="card rkl">${L.map(x=>{const[pos,name,c,pts,mvv]=x;const fav=FAV.has(norm(surname(name)));
     const mv=mvv>0?`<i class="mv up">▲${mvv}</i>`:mvv<0?`<i class="mv dn">▼${-mvv}</i>`:'<i class="mv">–</i>';
-    return`<div class="rkr ${fav?'fav':''}"><b class="pos ${pos<=3?'top':''}">${pos}</b>${mv}${av(name,c)}<span class="rkn">${esc(name)}<small>${esc(c)}</small><span class="rkb"><i style="width:${Math.max(4,pts/top*100)}%"></i></span></span><span class="rkp">${pts.toLocaleString('es-ES')}<small>pts</small></span><button class="star ${fav?'on':''}" data-fav="${esc(name)}" aria-label="${fav?'Quitar de favoritos':'Añadir a favoritos'}">${fav?'★':'☆'}</button></div>`}).join('')}</section>
+    return`<div class="rkr ${fav?'fav':''}"><b class="pos ${pos<=3?'top':''}">${pos}</b>${mv}${av(name,c)}<span class="rkn">${esc(name)}<small>${esc(c)}</small><span class="rkb"><i style="width:${Math.max(4,pts/top*100)}%"></i></span></span><span class="rkp">${pts.toLocaleString('es-ES')}<small>pts</small></span><button class="star ${fav?'on':''}" data-fav="${esc(name)}" aria-label="${fav?'Quitar de favoritos':'Añadir a favoritos'}">${fav?'★':'☆'}</button></div>`}).join('')}${LA.length>10?`<button class="btn ghost sm rkmore" data-rkall="1">${RK.all?'Ver solo el top 10 ▲':'Ver los 30 ▼'}</button>`:''}</section>
   <p class="note">Top 30 del ranking FIP del ${RKD.date}. Toca ☆ para seguir a un jugador.</p>`;
 }
 
@@ -968,6 +991,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.tf){tf=b.dataset.tf;render();return}
   if(b.dataset.tt){TT=b.dataset.tt;render();scrollTo(0,0);return}
   if(b.dataset.rkv){RK.v=b.dataset.rkv;render();return}
+  if(b.dataset.rkall){RK.all=!RK.all;render();if(!RK.all)scrollTo(0,0);return}
   if(b.dataset.rkg){RK.g=b.dataset.rkg;store.set('bandeja-rkg',RK.g);render();return}
   if(b.dataset.tg){tg=b.dataset.tg;render();return}
   if(b.dataset.g){DRAW.g=b.dataset.g;DRAW.start=null;render();return}
