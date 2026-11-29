@@ -5,6 +5,7 @@ import { fetchDay, parseDay } from '../lib/fip.js';
 import { currentTournament, today } from '../lib/calendar.js';
 import { kv } from '../lib/kv.js';
 import { send, norm, surname } from '../lib/push.js';
+import { record } from '../lib/progress.js';
 
 // Aspecto de los avisos: solo 3 momentos (empieza, set, final), con banderas y el marcador limpio.
 const ISO = { ESP: 'ES', ARG: 'AR', ITA: 'IT', FRA: 'FR', POR: 'PT', BRA: 'BR', MEX: 'MX', NED: 'NL', GBR: 'GB', BEL: 'BE', SWE: 'SE', CHI: 'CL', URU: 'UY', PAR: 'PY', GER: 'DE', UAE: 'AE', QAT: 'QA', USA: 'US', DEN: 'DK', FIN: 'FI', EGY: 'EG', KUW: 'KW', SUI: 'CH', AUT: 'AT', RSA: 'ZA', JPN: 'JP', POL: 'PL', CZE: 'CZ', AUS: 'AU', IRL: 'IE', NOR: 'NO', ECU: 'EC', VEN: 'VE', COL: 'CO', PER: 'PE', LTU: 'LT', EST: 'EE', UKR: 'UA', CAN: 'CA', KSA: 'SA', BUL: 'BG', ROU: 'RO', HUN: 'HU', CRO: 'HR', SLO: 'SI', LAT: 'LV', MAR: 'MA', TUN: 'TN', IND: 'IN', CHN: 'CN', KOR: 'KR' };
@@ -61,6 +62,7 @@ export default async function handler(req, res) {
       for (const e of events(m, before, t.name)) evs.push({ ...e, who: m.teams.flatMap(x => x.players.map(pl => norm(surname(pl)))), tag: `por3-${m.id}` });
     }
     await kv('SET', 'por3:mstate', JSON.stringify(next), 'EX', 259200);
+    try { await record(p.matches); } catch { }
     // Resultados para la porra: quién ganó cada partido terminado (0 = pareja de arriba, 1 = de abajo).
     const fin = p.matches.flatMap(m => { const w = m.teams.findIndex(x => x.winner); return m.status === 'finished' && w >= 0 ? [m.id, String(w)] : []; });
     if (fin.length) await kv('HSET', 'por3:res', ...fin);

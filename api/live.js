@@ -7,6 +7,7 @@
 import { fetchDay, parseDay } from '../lib/fip.js';
 import { currentTournament, byId, today } from '../lib/calendar.js';
 import { demoMatches } from '../lib/demo.js';
+import { record } from '../lib/progress.js';
 
 export default async function handler(req, res) {
   const q = new URL(req.url, 'http://x').searchParams;
@@ -35,6 +36,7 @@ export default async function handler(req, res) {
     }
     const p = parseDay(w.body);
     const anyLive = p.matches.some(m => m.status === 'live');
+    if (anyLive) { try { await record(p.matches); } catch { } } // juego a juego
     return send(anyLive ? 's-maxage=10, stale-while-revalidate=20' : 's-maxage=60, stale-while-revalidate=120', {
       source: 'fip', tournament: { ...meta, day: p.day, dayLabel: p.dayLabel }, days: p.days,
       updated: new Date().toISOString(), matches: p.matches,
