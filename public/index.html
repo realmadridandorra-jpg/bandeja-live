@@ -33,7 +33,7 @@ button,input,select{font:inherit;font-size:16px}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 .app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative}
 @media(min-width:600px){.app{margin:24px auto;min-height:calc(100vh - 48px);border-radius:28px;overflow:hidden;box-shadow:0 20px 60px #0a1a3a40}}
-header{background:transparent;color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 16px}
+header{position:relative;background:transparent;color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 16px}
 .brand{font-weight:900;font-size:15px;letter-spacing:.06em;color:#fff;display:flex;align-items:baseline;gap:6px;margin-bottom:6px}.brand b{color:var(--ball);font-size:19px}.brand span{font-weight:600;font-size:11px;letter-spacing:.02em;color:var(--onm);text-transform:uppercase}
 header h1{font-size:34px}header p{margin:4px 0 0;color:var(--onm)}
 main{flex:1;padding:14px 14px calc(100px + env(safe-area-inset-bottom))}
@@ -194,6 +194,13 @@ select{background:#fff}
 .hcols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.hcol{background:#ffffff10;border-radius:12px;padding:10px;display:grid;justify-items:center;gap:6px;text-align:center}.hcol b{font-size:13px}.hst{display:flex;gap:10px;font-size:11px;color:#c8d4f5}.hst em{display:block;font-style:normal;font-size:18px;font-weight:900;color:#fff}
 .hdots{display:flex;gap:4px}.hd{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800}.hd.w{background:#22c55e;color:#fff}.hd.l{background:#ef4444;color:#fff}
 .hh{margin:14px 2px 6px;color:var(--ink)}.hm{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 2px;border-bottom:1px solid var(--line);color:var(--ink)}.hm small{display:block;color:var(--mute)}.hw{font-size:12px;font-weight:700}.hw.a{color:var(--court)}.hw.b{color:#a16207}.hs{grid-column:1/-1;font-size:12px;color:var(--mute)}
+.uh small.es{display:block;margin-top:2px;color:var(--ball);font-weight:700;font-size:11px;white-space:nowrap}
+.hsearch{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:1px solid #ffffff33;background:#ffffff14;color:#fff;display:grid;place-items:center}.hsearch svg{width:20px;height:20px}
+.sbox input{width:100%;font-size:17px;padding:13px 16px;border-radius:14px;border:0;box-shadow:0 6px 18px #0004;margin-bottom:12px}
+.sres{padding:4px 8px}.srow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;padding:10px 6px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left}.srow:last-child{border:0}.srow small{display:block;color:var(--mute);font-size:12px}.srow i{font-style:normal;color:var(--mute);font-size:20px}
+.sprof{color:#fff}.sph{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}.sph .av{width:52px;height:52px}.sph h2{margin:0;font-size:24px}.sph small{color:var(--onm)}
+.hst.big{justify-content:space-between;margin-top:14px;font-size:11px}.hst.big em{font-size:26px}
+.qgrid{display:grid;gap:16px;margin:10px 0 4px}.qgrid .bm{padding:8px 10px}
 .av.fl{background-size:cover;background-position:center;background-color:#fff}
 .pp{display:flex;align-items:center;gap:8px}
 .avs{display:flex;flex:none;gap:5px}.avs .av{width:26px;height:26px}
@@ -265,7 +272,7 @@ select{background:#fff}
 </head>
 <body>
 <div class="app">
-<header><div class="brand">POR<b>3</b><span>pádel en directo</span></div><h1 id="title">En directo</h1><p id="sub">Resultados que se actualizan solos</p></header>
+<header><button class="hsearch" id="hsearch" aria-label="Buscar jugador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><div class="brand">POR<b>3</b><span>pádel en directo</span></div><h1 id="title">En directo</h1><p id="sub">Resultados que se actualizan solos</p></header>
 <main id="view"></main>
 <nav aria-label="Secciones">
 <button data-tab="directo" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8M9 10v3M15 10v3"/></svg>Directo</button>
@@ -294,8 +301,21 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const surname=n=>{const t=String(n).trim().split(/\s+/).filter(x=>!/\.$/.test(x));return t[0]||n};
 const pkey=players=>players.map(p=>norm(surname(p))).sort().join('|');
 let toastT;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3000)};
-const ES=[[/Women's Qualifying/i,'Previa femenina'],[/\bMen's Qualifying/i,'Previa masculina'],[/^Women\b/i,'Femenino'],[/^Men\b/i,'Masculino'],[/Round of 64/i,'Treintaidosavos'],[/Round of 32/i,'Dieciseisavos'],[/Round of 16/i,'Octavos'],[/Quarter.?finals?/i,'Cuartos'],[/Semi.?finals?/i,'Semifinal'],[/\bFinals?\b/i,'Final'],[/Starting at/i,'A las'],[/Not before/i,'No antes de las'],[/Followed by/i,'A continuación'],[/Cancha/i,'Pista'],[/Center Court/i,'Pista central'],[/\bCourt\b/i,'Pista']];
+const ES=[[/Women's Qualifying/i,'Previa femenina'],[/\bMen's Qualifying/i,'Previa masculina'],[/^Women\b/i,'Femenino'],[/^Men\b/i,'Masculino'],[/^Round (\d+)$/i,'Ronda $1'],[/Round of 64/i,'Treintaidosavos'],[/Round of 32/i,'Dieciseisavos'],[/Round of 16/i,'Octavos'],[/Quarter.?finals?/i,'Cuartos'],[/Semi.?finals?/i,'Semifinal'],[/\bFinals?\b/i,'Final'],[/Starting at/i,'A las'],[/Not before/i,'No antes de las'],[/Followed by/i,'A continuación'],[/Cancha/i,'Pista'],[/Center Court/i,'Pista central'],[/\bCourt\b/i,'Pista']];
 const tr=x=>ES.reduce((a,[r,v])=>a.replace(r,v),String(x||''));
+/* horas: la del torneo y la de España */
+const TZ={riyadh:'Asia/Riyadh',gijon:'Europe/Madrid',cancun:'America/Cancun',miami:'America/New_York',newgiza:'Africa/Cairo',brussels:'Europe/Brussels',asuncion:'America/Asuncion','buenos-aires':'America/Argentina/Buenos_Aires',italy:'Europe/Rome',valencia:'Europe/Madrid',valladolid:'Europe/Madrid',bordeaux:'Europe/Paris',malaga:'Europe/Madrid',pretoria:'Africa/Johannesburg',london:'Europe/London',madrid:'Europe/Madrid',paris:'Europe/Paris',rotterdam:'Europe/Amsterdam',germany:'Europe/Berlin',milano:'Europe/Rome',kuwait:'Asia/Kuwait',dubai:'Asia/Dubai',mexico:'America/Mexico_City',finals:'Europe/Madrid'};
+const tzOff=(z,d)=>{try{const p=new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d);const g=k=>+p.find(x=>x.type===k).value;return(Date.UTC(g('year'),g('month')-1,g('day'),g('hour')%24,g('minute'))-Math.floor(d.getTime()/6e4)*6e4)/6e4}catch(e){return 0}};
+const curSlug=()=>{const id=(tab==='cuadro'&&DRAW.id)||(LIVE&&LIVE.tournament&&LIVE.tournament.id);const c=CAL.find(x=>x.id===id);return c&&c.slug};
+const p2=n=>String(n).padStart(2,'0');
+function esOf(w,slug){const m=String(w||'').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);if(!m)return'';let h=+m[1];if(m[3])h=h%12+(/pm/i.test(m[3])?12:0);
+  const z=TZ[slug||curSlug()];if(!z||z==='Europe/Madrid')return'';const now=new Date();let e=h*60+ +m[2]+tzOff('Europe/Madrid',now)-tzOff(z,now);e=((e%1440)+1440)%1440;return`${p2(Math.floor(e/60))}:${p2(e%60)}`}
+function hw(x,slug){const s=tr(x);const m=s.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);if(!m)return s;
+  let h=+m[1];const mi=+m[2];if(m[3])h=h%12+(/pm/i.test(m[3])?12:0);
+  const z=TZ[slug||curSlug()];let out=`${p2(h)}:${m[2]}`;
+  if(z&&z!=='Europe/Madrid'){const now=new Date();let e=h*60+mi+tzOff('Europe/Madrid',now)-tzOff(z,now);const day=e>=1440?' del día siguiente':e<0?' del día anterior':'';e=((e%1440)+1440)%1440;
+    out+=` (${p2(Math.floor(e/60))}:${p2(e%60)} en España${day})`}
+  return s.replace(m[0],out)}
 const titleName=s=>s.replace(/\b([A-ZÁÉÍÓÚÑ])([A-ZÁÉÍÓÚÑ]+)/g,(m,a,b)=>a+b.toLowerCase());
 
 /* ---------- calendario y resultados (respaldo; la app los actualiza sola con /api/results) ---------- */
@@ -438,7 +458,7 @@ function board(m){
     Array.from({length:n},(_,k)=>{const v=t.sets[k],w=o.sets[k];const cur=m.status==='live'&&k===n-1;const tb=t.tb&&t.tb[k]!=null?`<sup>${t.tb[k]}</sup>`:'';return`<div class="sc ${cur?'cur':v>w?'won':''}">${v??''}${tb}</div>`}).join('')+
     (m.status==='live'?`<div class="pt ${fl?'flash':''}">${esc(t.point||'0')}</div>`:`<div class="pt dim">${t.winner?'✓':''}</div>`);
   const head=[tr(m.round),tr(m.court)].filter(Boolean).join(' · ')||'Partido';
-  const extra=m.status==='upcoming'&&m.when?'<br>'+esc(tr(m.when)):m.status==='finished'&&m.duration?' · '+esc(m.duration):'';
+  const extra=m.status==='upcoming'&&m.when?'<br>'+esc(hw(m.when)):m.status==='finished'&&m.duration?' · '+esc(m.duration):'';
   return`<section class="board ${matchFav(m)?'fav':''}" data-match="${esc(m.id)}" data-tid="${esc(m.tid||'')}" data-year="${esc(m.year||'')}" data-st="${m.status}" tabindex="0">
     <div class="bt"><span>${esc(head)}${extra}</span>${m.status==='live'?'<span class="live">EN JUEGO</span>':m.status==='finished'?'<span>Final</span>':'<span>Próximo</span>'}</div>
     <div class="grid" style="--n:${n}">${row(m.teams[0],m.teams[1])}${row(m.teams[1],m.teams[0])}</div>
@@ -456,12 +476,12 @@ function upRow(m,showCourt){
   const[a,b]=m.teams,[pre,t]=hora(m.when);
   const pair=x=>`<div class="upair"><span class="pp"><span class="avs">${x.players.map((p,i)=>av(p,fla(x,i))).join('')}</span><span>${x.players.map(esc).join(' / ')}${x.seed?` <small style="color:var(--mute);font-weight:400">(${esc(x.seed)})</small>`:''}</span></span><button class="star ${isFav(x)?'on':''}" data-fav="${esc(x.players.join('|'))}" aria-label="${isFav(x)?'Quitar de favoritos':'Añadir a favoritos'}">${isFav(x)?'★':'☆'}</button></div>`;
   return`<div class="up ${matchFav(m)?'fav':''}" data-match="${esc(m.id)}" data-tid="${esc(m.tid||'')}" data-year="${esc(m.year||'')}" data-st="upcoming" tabindex="0">
-    <div class="uh">${pre?`<small>${pre}</small>`:''}<b class="${/^\d/.test(t)?'':'txt'}">${esc(t)}</b></div>
+    <div class="uh">${pre?`<small>${pre}</small>`:''}<b class="${/^\d/.test(t)?'':'txt'}">${esc(t)}</b>${esOf(m.when)?`<small class="es">🇪🇸 ${esOf(m.when)}</small>`:''}</div>
     <div><div class="ur">${esc(tr(m.round))}${showCourt?' · '+esc(tr(m.court)):''}</div>${pair(a)}<div class="vs">contra</div>${pair(b)}</div></div>`;
 }
 const short=t=>t.players.map(p=>titleName(surname(p))).join('/')||'Por decidir';
 function nextLine(m,extra){const[pre,t]=hora(m.when);
-  return`<div class="nx" data-match="${esc(m.id)}" data-tid="${esc(m.tid||'')}" data-year="${esc(m.year||'')}" data-st="${m.status}"><span class="nt">${pre?pre+' '+esc(t):esc(t==='Después'?'Después':'Luego · '+t)}</span><span class="np">${esc(short(m.teams[0]))} <i>vs</i> ${esc(short(m.teams[1]))}</span>${extra?`<span class="more">y ${extra} partido${extra>1?'s':''} más en esta pista · toca «Todos seguidos» para verlos</span>`:''}</div>`}
+  return`<div class="nx" data-match="${esc(m.id)}" data-tid="${esc(m.tid||'')}" data-year="${esc(m.year||'')}" data-st="${m.status}"><span class="nt">${pre?pre+' '+esc(t):esc(t==='Después'?'Después':'Luego · '+t)}${esOf(m.when)?` <small>(${esOf(m.when)} 🇪🇸)</small>`:''}</span><span class="np">${esc(short(m.teams[0]))} <i>vs</i> ${esc(short(m.teams[1]))}</span>${extra?`<span class="more">y ${extra} partido${extra>1?'s':''} más en esta pista · toca «Todos seguidos» para verlos</span>`:''}</div>`}
 function courtsView(P){
   const by=new Map();for(const m of P){const c=tr(m.court)||'Pista';if(!by.has(c))by.set(c,[]);by.get(c).push(m)}
   return[...by.entries()].map(([c,ms])=>{const cur=ms.find(m=>m.status==='live')||ms[0];const i=ms.indexOf(cur),nx=ms[i+1];const rest=ms.length-i-2;
@@ -573,7 +593,7 @@ const DEF_R=['Final','Semifinal','Cuartos','Octavos','Dieciseisavos','Treintaido
 function bcard(m){const[a,b]=m.teams;const fin=m.status==='finished';
   const fl=x=>`<span class="bfl">${x.players.map((p,i)=>{const u=flagUrl(fla(x,i)||PFLAG[pk(p)]);return u?`<i style="background-image:url(${u})"></i>`:''}).join('')}</span>`;
   const line=(x,o)=>`<div class="bl ${x.winner?'w':fin?'lo':''}">${fl(x)}<span class="bn">${x.seed?`<small>${esc(x.seed)}</small>`:''}${esc(short(x))}</span><span class="bsc">${x.sets.map((s,i)=>`<b class="${s>(o.sets[i]??99)?'hi':''}">${s}</b>`).join('')}${x.winner?'<em>✓</em>':''}</span></div>`;
-  const tag=m.status==='live'?'<span class="btag lv">● En juego</span>':m.status==='upcoming'&&m.when?`<span class="btag">${esc(tr(m.when))}</span>`:'';
+  const tag=m.status==='live'?'<span class="btag lv">● En juego</span>':m.status==='upcoming'&&m.when?`<span class="btag">${esc(hw(m.when))}</span>`:'';
   return`<div class="bm ${m.status==='live'?'lv':''} ${fin?'done':''} ${matchFav(m)?'fav':''}" data-match="${esc(m.id)}" data-tid="${esc(m.tid)}" data-year="${esc(m.year)}" data-st="${m.status}">${tag}${line(a,b)}${line(b,a)}</div>`}
 function bracket(rounds){
   const byD=new Map();let D=0;
@@ -601,9 +621,15 @@ function rCuadro(){
   if(!DRAW.id){const cur=avail.find(t=>tStatus(t)==='live')||avail[avail.length-1];loadDraw(cur.id);return}
   const t=CAL.find(x=>x.id===DRAW.id)||{name:DRAW.id};
   let h=`<label for="tsel" class="sr">Torneo</label><select id="tsel" style="margin-bottom:12px">${[...avail].reverse().map(x=>`<option value="${x.id}" ${x.id===DRAW.id?'selected':''}>${esc(x.name)} · ${rng(x.start,x.end)}</option>`).join('')}</select>
-  <div class="seg"><button class="chip" data-g="MD" aria-pressed="${DRAW.g==='MD'}">Masculino</button><button class="chip" data-g="WD" aria-pressed="${DRAW.g==='WD'}">Femenino</button></div>`;
+  <div class="seg"><button class="chip" data-g="MD" aria-pressed="${DRAW.g==='MD'}">Masculino</button><button class="chip" data-g="WD" aria-pressed="${DRAW.g==='WD'}">Femenino</button></div>
+  <div class="seg"><button class="chip sm" data-dk="main" aria-pressed="${DRAW.k!=='q'}">🏆 Cuadro final</button><button class="chip sm" data-dk="q" aria-pressed="${DRAW.k==='q'}">🔑 Previa</button></div>`;
   if(!DRAW.data&&!DRAW.err)h+='<div class="card empty">Cargando el cuadro de todos los días…</div>';
   else if(DRAW.err&&!(DRAW.data&&DRAW.data.draw[DRAW.g].length))h+=`<div class="card empty">${esc(DRAW.err)}</div>`;
+  else if(DRAW.k==='q'){
+    const rounds=(DRAW.data.draw[DRAW.g==='MD'?'MQ':'WQ'])||[];
+    h+=rounds.length?rounds.map(r=>`<h3 class="ph">${esc(tr(r.name))} <small class="meta">${r.matches.length} partidos</small></h3><div class="qgrid">${r.matches.map(bcard).join('')}</div>`).join('')+'<p class="note">La previa da las últimas plazas del cuadro final. Toca un partido para ver sus estadísticas.</p>'
+      :'<div class="card empty">Este torneo no tiene previa en el marcador oficial (o aún no ha empezado).</div>';
+  }
   else{
     const rounds=DRAW.data.draw[DRAW.g]||[];
     if(!rounds.length)h+='<div class="card empty">El cuadro principal aún no ha empezado.</div>';
@@ -743,6 +769,34 @@ function rRanking(){
   <p class="note">Top 30 del ranking FIP del ${RKD.date}. Toca ☆ para seguir a un jugador.</p>`;
 }
 
+/* ---------- buscador ---------- */
+let Q='',PL=null;const PLD={};
+const plk=n=>{const t=String(n||'').trim().split(/\s+/);if(t.length<2)return norm(t[0]||'');return norm(t[0][0])+'|'+norm(t[1])};
+function plIndex(){const M=new Map();const add=(n,c)=>{const k=plk(n);if(!k.includes('|'))return;const e=M.get(k);if(!e){M.set(k,{k,n,c:c||''});return}if(n.length>e.n.length)e.n=n;if(!e.c&&c)e.c=c};
+  for(const g of ['male','female'])for(const x of RKD[g]||[])add(x[1],x[2]);
+  for(const m of (LIVE&&LIVE.matches)||[])for(const t of m.teams)t.players.forEach((p,i)=>add(p,fla(t,i)));
+  return[...M.values()]}
+const rkOf=k=>{for(const g of ['male','female']){const x=(RKD[g]||[]).find(y=>plk(y[1])===k);if(x)return x}return null};
+function drawRes(){const el=$('#sres');if(!el)return;const q=norm(Q.trim());
+  if(q.length<2){el.innerHTML=PL?'':'<p class="note" style="text-align:left">Escribe al menos 2 letras del nombre o apellido.</p>';return}
+  const L=plIndex().filter(x=>norm(x.n).includes(q)).sort((a,b)=>((rkOf(a.k)||[999])[0])-((rkOf(b.k)||[999])[0])).slice(0,12);
+  el.innerHTML=L.length?`<section class="card sres">${L.map(x=>{const r=rkOf(x.k);return`<button class="srow ${PL===x.k?'on':''}" data-pl="${esc(x.k)}">${av(x.n,x.c)}<span><b>${esc(x.n)}</b><small>${r?`Nº ${r[0]} del ranking`:esc(x.c||'')}</small></span><i>›</i></button>`}).join('')}</section>`:'<div class="card empty">No encuentro a nadie con ese nombre.</div>'}
+async function loadPL(k){if(PLD[k])return;PLD[k]={loading:1};try{PLD[k]=await (await fetch('/api/player?k='+encodeURIComponent(k))).json()}catch(e){PLD[k]={error:'No se pudo cargar'}}if(tab==='buscar'&&PL===k)drawProf()}
+function drawProf(){const el=$('#sprof');if(!el)return;if(!PL){el.innerHTML='';return}
+  const k=PL,info=plIndex().find(x=>x.k===k)||{n:k,c:''},r=rkOf(k),P=PLD[k]||{loading:1};
+  const today=((LIVE&&LIVE.matches)||[]).filter(m=>m.teams.some(t=>t.players.some(p=>plk(p)===k)));
+  let h=`<section class="card glass sprof"><div class="sph">${av(info.n,info.c||P.flag)}<div><h2>${esc(info.n)}</h2><small>${r?`Nº ${r[0]} del ranking FIP · ${r[3].toLocaleString('es-ES')} pts`:'Fuera del top 30'}</small></div><button class="star ${FAV.has(norm(surname(info.n.split(' ').length>1&&!/\.$/.test(info.n.split(' ')[0])?info.n.split(' ')[1]:info.n)))?'on':''}" data-fav="${esc(info.n.split(' ').length>1&&!/\.$/.test(info.n.split(' ')[0])?info.n.split(' ').slice(1).join(' '):info.n)}" aria-label="Favorito">★</button></div>`;
+  if(P.loading)h+='<p class="meta">Cargando su temporada…</p>';
+  else if(P.error)h+=`<p class="meta">${esc(P.error)}</p>`;
+  else h+=`<div class="hst big"><span><em>${P.w}</em>Victorias</span><span><em>${P.l}</em>Derrotas</span><span><em>${P.titles}</em>Títulos</span><span><em>${P.finals}</em>Finales</span></div>${P.partners&&P.partners.length?`<p class="meta" style="margin:8px 0 0">Con: ${P.partners.slice(0,3).map(x=>`${esc(x.n)} (${x.c})`).join(', ')}</p>`:''}`;
+  h+='</section>';
+  h+=`<h3 class="ph">${today.length?'Hoy':'Hoy no juega'}</h3>`+(today.length?`<div class="qgrid">${today.map(bcard).join('')}</div>`:'');
+  if(P.last&&P.last.length)h+=`<h3 class="ph">Últimos partidos de 2026</h3><section class="card plist">${P.last.map(x=>`<div class="pr2"><div><b>${x.won?'✅':'❌'} ${esc(x.t)} · ${esc(tr(x.r))}</b><small>Con ${esc(x.partner)} contra ${esc(x.vs)} · ${esc(x.score)}</small></div></div>`).join('')}</section>`;
+  h+='<p class="note">Temporada 2026 en el cuadro final de los torneos Premier Padel. Toca un partido para ver sus estadísticas.</p>';
+  el.innerHTML=h}
+function rBuscar(){view.innerHTML=`<div class="sbox"><input id="q" type="search" enterkeyhint="search" placeholder="Busca un jugador: Galán, Triay…" value="${esc(Q)}" autocomplete="off"></div><div id="sres"></div><div id="sprof"></div>`;drawRes();drawProf()}
+document.addEventListener('input',e=>{if(e.target.id==='q'){Q=e.target.value;PL=null;drawRes();drawProf()}});
+
 /* ---------- porra ---------- */
 let PG=store.get('por3-porra',null),PD=null,PDT=0,PERR='';
 const pq=new URLSearchParams(location.search).get('porra');
@@ -773,7 +827,7 @@ function rPorra(){
   h+=`<h3 class="ph">Elige quién gana ${DAY?'':'hoy'}</h3>`;
   h+=up.length?up.map(m=>{const mine=(PD.picks[m.id]||{})[me];const ot=others(m.id).filter(([u])=>u!==me).map(([u])=>esc(PD.members[u]||'')).filter(Boolean);
     const side=(t,i)=>`<button class="pk ${mine===i?'on':''}" data-pk="${esc(m.id)}|${i}"><span class="avs">${t.players.map((p,j)=>av(p,fla(t,j))).join('')}</span><span>${esc(t.players.map(surname).join(' / '))}</span>${mine===i?'<i>✓</i>':''}</button>`;
-    return`<div class="card pm"><div class="meta"><span>${esc(tr(m.round))}</span><span>${esc(tr(m.when||''))}</span><span>${esc(tr(m.court||''))}</span></div><div class="pks">${side(m.teams[0],0)}<em>vs</em>${side(m.teams[1],1)}</div>${ot.length?`<p class="meta pot">✓ Ya ha elegido: ${ot.join(', ')} (se verá cuando empiece)</p>`:''}</div>`}).join('')
+    return`<div class="card pm"><div class="meta"><span>${esc(tr(m.round))}</span><span>${esc(hw(m.when||''))}</span><span>${esc(tr(m.court||''))}</span></div><div class="pks">${side(m.teams[0],0)}<em>vs</em>${side(m.teams[1],1)}</div>${ot.length?`<p class="meta pot">✓ Ya ha elegido: ${ot.join(', ')} (se verá cuando empiece)</p>`:''}</div>`}).join('')
     :`<div class="card empty">No quedan partidos por empezar ${DAY?'ese día':'hoy'}. Para apostar partidos de otro día, cámbialo en Directo.</div>`;
   const done=Object.keys(PD.picks).filter(mid=>!up.some(m=>m.id===mid)).sort((a,b)=>((PD.meta[b]||{}).d||0)-((PD.meta[a]||{}).d||0)).slice(0,25);
   if(done.length){h+=`<h3 class="ph">Vuestras apuestas</h3><section class="card plist">`+done.map(mid=>{const x=PD.meta[mid]||{},w=PD.results[mid],lm=ms.find(m=>m.id===mid);
@@ -806,7 +860,7 @@ const BD=s=>String(s).replace(/[0-9]/g,d=>String.fromCodePoint(0x1D7EC+Number(d)
 const UP=t=>t.players.map(p=>surname(p).toUpperCase()).join(' / ');
 function pinText(m){const[a,b]=m.teams;
   const row=T=>`${T.serving&&m.status==='live'?'◉':'○'} ${UP(T)}   ${T.sets.map(BD).join(' ┃ ')||BD(0)}`;
-  const st=m.status==='live'?'⚡ EN JUEGO':m.status==='finished'?'🏁 FINAL':'⏱ PRÓXIMO · '+tr(m.when||'');
+  const st=m.status==='live'?'⚡ EN JUEGO':m.status==='finished'?'🏁 FINAL':'⏱ PRÓXIMO · '+hw(m.when||'');
   return{title:`${st} · ${String(tr(m.court||'')).toUpperCase()}`,body:row(a)+'\n'+row(b)}}
 async function showPin(m,final){if(!SWR||!SWR.showNotification||Notification.permission!=='granted')return;const x=pinText(m);
   try{(await SWR.getNotifications({tag:'por3-pin'})).forEach(n=>n.close())}catch(e){}
@@ -826,7 +880,7 @@ async function shareMatch(m){const x=pinText(m);const text=`${x.title}\n${x.body
   try{if(navigator.share){await navigator.share({title:'Por3',text,url:location.origin});return}await navigator.clipboard.writeText(text+' '+location.origin);toast('Copiado, ya puedes pegarlo')}catch(e){}}
 
 /* ---------- navegación ---------- */
-const TAB={directo:['En directo','Resultados que se actualizan solos',rDirecto],cuadro:['Cuadro','Ronda a ronda, con estadísticas',rCuadro],torneos:['Torneos','Calendario Premier Padel 2026',rTorneos],titulos:['Títulos','Quién está ganando la temporada',rTitulos],ranking:['Ranking','El top 30 FIP y los títulos de 2026',rRanking],porra:['La porra','¿Quién acierta más ganadores?',rPorra]};
+const TAB={directo:['En directo','Resultados que se actualizan solos',rDirecto],cuadro:['Cuadro','Ronda a ronda, con estadísticas',rCuadro],torneos:['Torneos','Calendario Premier Padel 2026',rTorneos],titulos:['Títulos','Quién está ganando la temporada',rTitulos],ranking:['Ranking','El top 30 FIP y los títulos de 2026',rRanking],porra:['La porra','¿Quién acierta más ganadores?',rPorra],buscar:['Buscar','Jugadores: su partido de hoy y su temporada',rBuscar]};
 function render(){const[a,b,f]=TAB[tab];$('#title').textContent=a;$('#sub').textContent=b;
   document.querySelectorAll('nav button').forEach(x=>x.dataset.tab===tab?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));f();mountMaps()}
 const go=t=>{tab=t;render();scrollTo(0,0)};
@@ -842,6 +896,9 @@ document.addEventListener('click',e=>{
   if(b.dataset.unfav){FAV.delete(b.dataset.unfav);saveFav();render();return}
   if(b.id==='notif'){askNotify();return}
   if(['pcreate','pjoin','pshare','pleave'].includes(b.id)||b.dataset.pk){porraClick(b);return}
+  if(b.id==='hsearch'){go('buscar');setTimeout(()=>{const q=$('#q');if(q)q.focus()},60);return}
+  if(b.dataset.pl){PL=b.dataset.pl;Q='';const q=$('#q');if(q)q.value='';drawRes();drawProf();loadPL(PL);scrollTo(0,0);return}
+  if(b.dataset.dk){DRAW.k=b.dataset.dk;render();return}
   if(b.id==='ptest'){pushTest();return}
   if(b.dataset.pt){point(+b.dataset.pt);return}
   if(b.dataset.sub){sub=b.dataset.sub;render();scrollTo(0,0);return}
