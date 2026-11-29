@@ -10,7 +10,7 @@ export default async function handler(req, res) {
     return res.status(400).end(JSON.stringify({ error: 'Faltan datos del partido.' }));
   }
   try {
-    const s = await fetchStats({ matchId, year, tid });
+    const s = await fetchStats({ matchId, year, tid, raw: q.get('raw') === '1' });
     res.setHeader('Cache-Control', q.get('live') ? 's-maxage=20' : 's-maxage=3600, stale-while-revalidate=86400');
     return res.status(200).end(JSON.stringify(s));
   } catch {
