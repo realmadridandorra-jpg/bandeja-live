@@ -1,8 +1,10 @@
 // /api/player?k=<inicial|apellido>  (ej.: a|coello) → temporada 2026 de un jugador:
-// victorias, derrotas, títulos, finales, con quién ha jugado y sus últimos partidos (cuadro final).
+// victorias, derrotas, títulos, finales, sets y juegos, mejor ronda en cada torneo, con quién ha jugado y sus últimos partidos.
+// /api/player?t=<slug>  → todos los partidos del cuadro final de un torneo (para el resumen).
 import { loadSeason } from '../lib/season.js';
 import { CALENDAR } from '../lib/calendar.js';
 import { norm } from '../lib/push.js';
+import { kv } from '../lib/kv.js';
 
 const ORDER = Object.fromEntries(CALENDAR.map((t, i) => [t.slug, i]));
 const NAME = Object.fromEntries(CALENDAR.map(t => [t.slug, t.name]));
@@ -12,7 +14,15 @@ export const pkey = n => { const t = String(n || '').trim().split(/\s+/); if (t.
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   try {
-    const k = String(new URL(req.url, 'http://x').searchParams.get('k') || '').toLowerCase();
+    const q = new URL(req.url, 'http://x').searchParams;
+    const ts = String(q.get('t') || '');
+    if (ts) {
+      if (!NAME[ts]) return res.status(400).end('{"error":"torneo desconocido"}');
+      const raw = await kv('GET', `por3:season:${ts}`);
+      res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=900');
+      return res.status(200).end(JSON.stringify({ t: ts, name: NAME[ts], list: raw ? JSON.parse(raw) : [] }));
+    }
+    const k = String(q.get('k') || '').toLowerCase();
     if (!k.includes('|')) return res.status(400).end('{"error":"falta el jugador"}');
     const all = await loadSeason();
     const ms = [];
@@ -21,14 +31,19 @@ export default async function handler(req, res) {
       if (side >= 0) ms.push({ m, side });
     }
     ms.sort((x, y) => (ORDER[y.m.t] - ORDER[x.m.t]) || (y.m.d - x.m.d));
-    let w = 0, l = 0, titles = 0, finals = 0;
+    let w = 0, l = 0, titles = 0, finals = 0, sw = 0, sl = 0, gw = 0, gl = 0;
+    const best = {}, tlist = [];
+    const RR = r => /^final$/i.test(r) ? 6 : /semi/i.test(r) ? 5 : /quarter|cuartos/i.test(r) ? 4 : /16|octav/i.test(r) ? 3 : /32/.test(r) ? 2 : 1;
     const partners = {}, tours = new Set();
     const last = [];
     for (const { m, side } of ms) {
       const me = side ? m.b : m.a, op = side ? m.a : m.b, ms1 = side ? m.sb : m.sa, os = side ? m.sa : m.sb;
       const won = m.w === side;
       if (won) w++; else if (m.w != null) l++;
-      if (/^final$/i.test(m.r)) { finals++; if (won) titles++; }
+      if (/^final$/i.test(m.r)) { finals++; if (won) { titles++; tlist.push(NAME[m.t] || m.t); } }
+      ms1.forEach((g, i) => { const o = os[i] ?? 0; gw += g; gl += o; if (g > o) sw++; else if (o > g) sl++; });
+      const sc = RR(m.r) * 2 + (won && /^final$/i.test(m.r) ? 1 : 0);
+      if (!best[m.t] || sc > best[m.t].sc) best[m.t] = { sc, t: NAME[m.t] || m.t, r: m.r, champ: won && /^final$/i.test(m.r) };
       tours.add(m.t);
       const partner = me.find(p => pkey(p) !== k) || '';
       partners[partner] = (partners[partner] || 0) + 1;
@@ -37,7 +52,8 @@ export default async function handler(req, res) {
     const name = ms.length ? (ms[0].side ? ms[0].m.b : ms[0].m.a).find(p => pkey(p) === k) : '';
     const flags = ms.length ? (() => { const { m, side } = ms[0]; const pl = side ? m.b : m.a, fl = (side ? m.fb : m.fa) || []; return fl.length === pl.length ? fl[pl.findIndex(p => pkey(p) === k)] : ''; })() : '';
     res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=3600');
-    res.status(200).end(JSON.stringify({ k, name, flag: flags, played: ms.length, w, l, titles, finals, tournaments: tours.size,
+    res.status(200).end(JSON.stringify({ k, name, flag: flags, played: ms.length, w, l, titles, finals, tournaments: tours.size, sw, sl, gw, gl, tlist,
+      best: Object.values(best).sort((a, b) => b.sc - a.sc).slice(0, 6).map(({ t, r, champ }) => ({ t, r, champ })),
       partners: Object.entries(partners).sort((a, b) => b[1] - a[1]).map(([n, c]) => ({ n, c })), last }));
   } catch (e) {
     res.status(500).end(JSON.stringify({ error: String(e.message || e) }));
