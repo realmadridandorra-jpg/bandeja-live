@@ -274,6 +274,15 @@ select{background:#fff}
 @media(prefers-reduced-motion:reduce){.live::before,.pt.flash{animation:none}.toast{transition:none}}
 
 /* ---- menos scroll ---- */
+.sheet>div{padding-top:12px}.sheet .row-l{margin-bottom:4px!important}
+.seg.sm1{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:none}.seg.sm1::-webkit-scrollbar{display:none}
+.seg.sm1 .chip{padding:6px 11px;font-size:13px;min-height:32px;white-space:nowrap;flex:none}
+.sx.sxn{padding:2px 0!important;font-size:14px}.sheet .sx{padding-top:6px;padding-bottom:6px}
+.phead{padding:10px 14px}.phead h2{font-size:19px}.pcode{padding:6px 10px;font-size:17px}
+.psr{padding:6px 0}.ph{margin:12px 4px 6px;font-size:16px}
+.pm{padding:8px 10px;margin-bottom:8px}.pm .meta{font-size:12px}.pks{margin-top:6px;gap:6px}
+.pk{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 6px;font-size:12.5px;border-radius:12px}.pk .avs .av{width:20px;height:20px}.pk i{top:2px;right:5px;font-size:11px}
+.pot{margin:6px 0 0;font-size:11.5px}.vsx{font-style:normal;font-weight:500;color:var(--mute);font-size:12px}.pr2{padding:7px 0}.pps{margin-top:4px}
 .hero{min-height:96px!important;padding:12px 14px!important}.hero h2{font-size:21px!important;margin:4px 0!important;line-height:1.1}
 .court{margin:10px 4px 4px;font-size:16px}
 .up{grid-template-columns:58px minmax(0,1fr);gap:10px;padding:8px 0}
@@ -591,17 +600,17 @@ function drawSheet(){
   const s=STATS,m=s.m;
   const names=m?m.teams.map(t=>t.players.map(esc).join(' / ')):['',''];
   let h=`<div class="row-l" style="margin:0 0 8px"><strong style="color:var(--ink)">${m?esc(tr(m.round)):'Estadísticas'}</strong><button class="btn ghost sm" id="closeSheet">Cerrar</button></div>
-  ${m?`<div class="seg acts" style="margin:0 0 6px">${watchBtn(m)}${m.status==='upcoming'?calBtn(m):''}<button class="chip" id="shareM">📸 Compartir</button></div>`:''}
-  <div class="sx" style="border:0"><span style="font-size:12px;color:var(--court);font-weight:700">●</span><span class="l" style="color:var(--ink);text-align:left">${names[0]}</span><span></span></div>
-  <div class="sx" style="border:0;padding-top:0"><span style="font-size:12px;color:var(--ball);font-weight:700">●</span><span class="l" style="color:var(--ink);text-align:left">${names[1]}</span><span></span></div>`;
-  if(m)h+=`<div class="seg" role="tablist" style="margin:6px 0 4px"><button class="chip" data-sm="st" aria-pressed="${SM==='st'}">📊 Estadísticas</button><button class="chip" data-sm="h2h" aria-pressed="${SM==='h2h'}">⚔️ Cara a cara</button><button class="chip" data-sm="gg" aria-pressed="${SM==='gg'}">🎾 Juegos</button></div>`;
+  ${m?`<div class="seg acts sm1" style="margin:0 0 4px">${watchBtn(m)}${m.status==='upcoming'?calBtn(m):''}<button class="chip" id="shareM">📸 Compartir</button></div>`:''}
+  <div class="sx sxn" style="border:0"><span style="font-size:12px;color:var(--court);font-weight:700">●</span><span class="l" style="color:var(--ink);text-align:left">${names[0]}</span><span></span></div>
+  <div class="sx sxn" style="border:0;padding-top:0"><span style="font-size:12px;color:var(--ball);font-weight:700">●</span><span class="l" style="color:var(--ink);text-align:left">${names[1]}</span><span></span></div>`;
+  if(m)h+=`<div class="seg sm1" role="tablist" style="margin:4px 0 2px"><button class="chip" data-sm="st" aria-pressed="${SM==='st'}">📊 Estadísticas</button><button class="chip" data-sm="h2h" aria-pressed="${SM==='h2h'}">⚔️ Cara a cara</button><button class="chip" data-sm="gg" aria-pressed="${SM==='gg'}">🎾 Juegos</button></div>`;
   if(m&&SM==='h2h'){h+=h2hHTML(m);$('#sheetBody').innerHTML=h;return}
   if(m&&SM==='gg'){h+=ggHTML(m);$('#sheetBody').innerHTML=h;return}
   if(s.loading)h+='<p class="empty">Cargando estadísticas…</p>';
   else if(!s.panes||!s.panes.length)h+='<p class="empty">Las estadísticas aún no están disponibles para este partido.</p>';
   else{
     h+=`<p class="meta" style="margin:4px 0 8px"><span>${esc(s.score)}</span>${s.time?`<span>Duración ${esc(s.time)}</span>`:''}</p>`;
-    h+=`<div class="seg">${s.panes.map((p,i)=>`<button class="chip" data-pane="${i}" aria-pressed="${i===SP}">${esc(p.name.replace(/^Match$/i,'Partido'))}</button>`).join('')}</div>`;
+    h+=`<div class="seg sm1">${s.panes.map((p,i)=>`<button class="chip" data-pane="${i}" aria-pressed="${i===SP}">${esc(p.name.replace(/^Match$/i,'Partido'))}</button>`).join('')}</div>`;
     h+=s.panes[SP].rows.map(r=>{const a=parseFloat(r.a)||0,b=parseFloat(r.b)||0,t=a+b||1;return`<div class="sx"><b>${esc(r.a)}</b><div class="l">${esc(slab(r.label))}<div class="duo"><i style="width:${a/t*100}%"></i><u style="width:${b/t*100}%"></u></div></div><b>${esc(r.b)}</b></div>`}).join('');
   }
   $('#sheetBody').innerHTML=h;
@@ -802,7 +811,7 @@ function rRanking(){
 const YT='https://www.youtube.com/@PremierPadel/streams',RB='https://www.redbull.com/es-es/tv';
 function watchOf(m){const r=String(m.round||'');const q=/Q$/.test(m.event||'')||/qualif/i.test(r);const big=!q&&/quarter|semi|final/i.test(r);
   return big?{url:RB,label:'Verlo en Red Bull TV'}:{url:YT,label:'Verlo en YouTube'}}
-const watchBtn=m=>{const w=watchOf(m);return`<a class="chip" href="${w.url}" target="_blank" rel="noopener">📺 ${w.label}</a>`};
+const watchBtn=m=>{const w=watchOf(m);return`<a class="chip" href="${w.url}" target="_blank" rel="noopener">📺 ${w.label.replace('Verlo en ','')}</a>`};
 function matchStart(m){const T=LIVE&&LIVE.tournament;if(!T||!T.start)return null;const z=TZ[curSlug()]||'Europe/Madrid';
   const base=new Date(T.start+'T00:00:00Z');base.setUTCDate(base.getUTCDate()+((T.day||1)-1));
   const ms=(LIVE.matches||[]).filter(x=>x.court===m.court);const i=ms.findIndex(x=>x.id===m.id);if(i<0)return null;let hh=null,add=0;
@@ -810,7 +819,7 @@ function matchStart(m){const T=LIVE&&LIVE.tournament;if(!T||!T.start)return null
   if(hh==null)return null;const wall=base.getTime()+(hh+add)*6e4;return{d:new Date(wall-tzOff(z,new Date(wall))*6e4),approx:add>0}}
 function calBtn(m){const s=matchStart(m);if(!s)return'';const T=LIVE.tournament;const nm=x=>x.players.map(p=>titleName(surname(p))).join('/');
   const q=new URLSearchParams({title:`🎾 ${nm(m.teams[0])} vs ${nm(m.teams[1])}`,start:s.d.toISOString(),min:'90',where:`${T.name} · ${tr(m.court||'')}`,desc:`${tr(m.round)}${s.approx?' · hora aproximada (va a continuación de otro partido)':''}`,url:location.origin});
-  return`<a class="chip" href="/api/ics?${q}">📅 Al calendario</a>`}
+  return`<a class="chip" href="/api/ics?${q}">📅 Calendario</a>`}
 const GG={};
 async function loadGG(m){const c=GG[m.id];if(c&&!c.loading&&m.status==='finished')return;if(!c)GG[m.id]={loading:1};
   try{GG[m.id]=await (await fetch('/api/progress?id='+encodeURIComponent(m.id)+'&x='+(m.status==='live'?Date.now():''))).json()}catch(e){GG[m.id]={error:1}}
@@ -892,7 +901,7 @@ function rPorra(){
   if(done.length){h+=`<h3 class="ph">Vuestras apuestas</h3><section class="card plist">`+done.map(mid=>{const x=PD.meta[mid]||{},w=PD.results[mid],lm=ms.find(m=>m.id===mid);
       const st=w!=null?'':lm&&lm.status==='live'?'<span class="live">En juego</span>':'<span class="meta">Pendiente</span>';
       const lab=i=>i===0?x.a:x.b;
-      return`<div class="pr2"><div><b>${esc(x.a||'')} <span class="meta">vs</span> ${esc(x.b||'')}</b><small>${esc(x.r||'')}${w!=null?` · Ganan <b>${esc(lab(w)||'')}</b>`:''}</small>${st}</div><div class="pps">${Object.entries(PD.picks[mid]).map(([u,v])=>`<span class="pp ${w==null?'':v===w?'ok':'ko'}">${w==null?'⏳':v===w?'✓':'✗'} ${esc(PD.members[u]||'?')}: ${esc(lab(v)||'')}</span>`).join('')}</div></div>`}).join('')+'</section>'}
+      return`<div class="pr2"><div><b>${esc(x.a||'')} <i class="vsx">vs</i> ${esc(x.b||'')}</b><small>${esc(x.r||'')}${w!=null?` · Ganan <b>${esc(lab(w)||'')}</b>`:''}</small>${st}</div><div class="pps">${Object.entries(PD.picks[mid]).map(([u,v])=>`<span class="pp ${w==null?'':v===w?'ok':'ko'}">${w==null?'⏳':v===w?'✓':'✗'} ${esc(PD.members[u]||'?')}: ${esc(lab(v)||'')}</span>`).join('')}</div></div>`}).join('')+'</section>'}
   h+=`<p class="note">Solo se puede elegir antes de que empiece el partido. Los resultados se apuntan solos.<br><button class="btn ghost sm" id="pleave" style="margin-top:8px">Salir de esta porra en este móvil</button></p>`;
   view.innerHTML=h;
 }
