@@ -185,7 +185,7 @@ select{background:#fff}
 .pintro{text-align:center;color:#fff}.pintro .pbig{font-size:44px}.pintro h2{font-size:26px;margin:4px 0}.pintro p{color:var(--onm);margin:0}
 .phead{display:flex;justify-content:space-between;align-items:center;color:#fff}.phead small{letter-spacing:.2em;color:var(--ball);font-weight:800}.phead h2{font-size:24px;margin:2px 0 0}
 .pcode{background:#ffffff14;border:1px dashed #ffffff55;color:#fff;border-radius:14px;padding:8px 12px;font:900 20px/1.1 inherit;letter-spacing:.18em;display:grid;justify-items:center}.pcode small{font-size:10px;letter-spacing:.02em;font-weight:600;color:var(--onm)}
-.pstand{padding:6px 12px}.psr{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.psr:last-of-type{border:0}.psr.me .pnm{color:var(--court)}.psr .pos{font-size:18px;text-align:center}.pnm{font-weight:800}.pnm small{font-weight:500;color:var(--mute)}
+.pw{letter-spacing:-2px}.pstand{padding:6px 12px}.psr{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.psr:last-of-type{border:0}.psr.me .pnm{color:var(--court)}.psr .pos{font-size:18px;text-align:center}.pnm{font-weight:800}.pnm small{font-weight:500;color:var(--mute)}
 .ph{color:#fff;font-size:18px;margin:16px 4px 8px}.pm{padding:12px}.pks{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin-top:8px}.pks em{align-self:center;font-style:normal;font-weight:800;color:var(--mute);font-size:12px}
 .pk{position:relative;display:grid;justify-items:center;gap:6px;padding:10px 6px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:13px;line-height:1.15;text-align:center}
 .pk.on{border-color:var(--court);background:linear-gradient(#1f5cff14,#1f5cff26);box-shadow:0 0 0 3px #1f5cff22}.pk i{position:absolute;top:4px;right:8px;font-style:normal;color:var(--court);font-weight:900}.pot{margin:8px 0 0}
@@ -956,7 +956,18 @@ function rBuscar(){view.innerHTML=`<div class="sbox"><input id="q" type="search"
 document.addEventListener('input',e=>{if(e.target.id==='q'){Q=e.target.value;PL=null;drawRes();drawProf()}});
 
 /* ---------- porra ---------- */
-let PG=store.get('por3-porra',null),PD=null,PDT=0,PERR='';
+let PG=store.get('por3-porra',null),PD=null,PDT=0,PERR='',PV='t';
+const curSlugP=()=>{const id=LIVE&&LIVE.tournament&&LIVE.tournament.id;const c=CAL.find(x=>x.id===id);return c?c.slug:''};
+function tourOf(mid){const x=(PD&&PD.meta[mid])||{};if(x.t)return x.t;if(!x.d)return'';const d=new Date(x.d).toLocaleDateString('sv');
+  const c=CAL.find(t=>{const a=new Date(d0(t.start)-864e5).toLocaleDateString('sv'),b=new Date(+d0(t.end)+2*864e5).toLocaleDateString('sv');return a<=d&&d<=b});return c?c.slug:''}
+function porraBy(filter){const S={};for(const u of Object.keys(PD.members))S[u]={u,n:PD.members[u],p:0,t:0,w:0};
+  for(const [mid,pk] of Object.entries(PD.picks)){if(filter&&!filter(mid))continue;const w=PD.results[mid];if(w==null)continue;for(const [u,v] of Object.entries(pk)){if(!S[u])continue;S[u].t++;if(v===w)S[u].p++}}
+  return Object.values(S).sort((a,b)=>b.p-a.p||a.t-b.t||a.n.localeCompare(b.n))}
+function porraSeason(){const T=new Map();for(const mid of Object.keys(PD.picks)){const t=tourOf(mid);if(!t)continue;if(!T.has(t))T.set(t,[]);T.get(t).push(mid)}
+  const rows=CAL.filter(c=>T.has(c.slug)).map(c=>{const set=new Set(T.get(c.slug));const sc=porraBy(mid=>set.has(mid));const done=sc.some(x=>x.t>0);const top=done?sc[0].p:0;
+    return{c,sc,done,win:done&&top>0?sc.filter(x=>x.p===top):[],live:tStatus(c)==='live'}});
+  const tot=porraBy(null);for(const r of rows)if(!r.live)for(const w of r.win){const x=tot.find(y=>y.u===w.u);if(x)x.w++}
+  return{rows,tot}}
 const pq=new URLSearchParams(location.search).get('porra');
 async function porraLoad(force){if(!PG)return;if(!force&&Date.now()-PDT<30000)return;PDT=Date.now();
   try{const r=await fetch('/api/porra?code='+encodeURIComponent(PG.code),{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);PD=d;PDT=Date.now();PERR=''}catch(e){PERR=String(e.message||e);PDT=Date.now()}
@@ -975,10 +986,17 @@ function rPorra(){
     <button class="btn" id="pjoin" style="width:100%;margin-top:10px">Unirme</button></section>`;return}
   porraLoad();
   if(!PD){view.innerHTML=PERR?`<div class="card empty">${esc(PERR)}<br><button class="btn ghost sm" id="pleave" style="margin-top:10px">Salir de esta porra</button></div>`:'<div class="card empty">Cargando la porra…</div>';return}
-  const me=PG.uid,sc=porraScores(),max=Math.max(1,...sc.map(x=>x.p));
+  const me=PG.uid,cs=curSlugP(),ss=porraSeason();
+  const tsl=cs&&ss.rows.some(r=>r.c.slug===cs)?cs:(ss.rows.length?ss.rows[ss.rows.length-1].c.slug:'');
+  const sc=PV==='s'?ss.tot:porraBy(tsl?(mid=>tourOf(mid)===tsl):null),max=Math.max(1,...sc.map(x=>x.p));
+  const tnm=(CAL.find(c=>c.slug===tsl)||{}).name||'Este torneo';
   let h=`<section class="card glass phead"><div><small>PORRA</small><h2>${esc(PD.title||'Nuestra porra')}</h2></div><button class="pcode" id="pshare" aria-label="Compartir el código">${esc(PD.code)}<small>Compartir ↗</small></button></section>`;
-  h+=`<section class="card pstand">${sc.map((x,i)=>`<div class="psr ${x.u===me?'me':''}"><b class="pos ${i===0&&x.p>0?'top':''}">${i===0&&x.p>0?'👑':i+1}</b><span class="pnm">${esc(x.n)}${x.u===me?' <small>(tú)</small>':''}<span class="rkb"><i style="width:${Math.max(4,x.p/max*100)}%"></i></span></span><span class="rkp">${x.p}<small>${x.p} de ${x.t}</small></span></div>`).join('')}
+  h+=`<div class="seg sm1" role="tablist" style="margin:0 0 8px"><button class="chip" data-pv="t" aria-pressed="${PV!=='s'}">🎾 ${esc(tnm)}</button><button class="chip" data-pv="s" aria-pressed="${PV==='s'}">🏆 Temporada</button></div>`;
+  h+=`<section class="card pstand">${sc.map((x,i)=>`<div class="psr ${x.u===me?'me':''}"><b class="pos ${i===0&&x.p>0?'top':''}">${i===0&&x.p>0?'👑':i+1}</b><span class="pnm">${esc(x.n)}${x.u===me?' <small>(tú)</small>':''}${PV==='s'&&x.w?` <small class="pw">${'🏆'.repeat(Math.min(x.w,5))}${x.w>5?'×'+x.w:''}</small>`:''}<span class="rkb"><i style="width:${Math.max(4,x.p/max*100)}%"></i></span></span><span class="rkp">${x.p}<small>${x.p} de ${x.t}</small></span></div>`).join('')}
     ${sc.length<2?'<p class="meta" style="margin:8px 0 0">Comparte el código para que se una alguien más.</p>':''}</section>`;
+  if(PV==='s'){const R=ss.rows.filter(r=>r.done).reverse();
+    h+=R.length?`<h3 class="ph">Ganadores de cada torneo</h3><section class="card plist">${R.map(r=>{const mine=r.sc.find(x=>x.u===me);return`<div class="pr2"><div><b>${r.live?'⏳':'🏆'} ${esc(r.c.name)}</b><small>${r.win.length?(r.live?'Va ganando ':'Ganó ')+esc(r.win.map(x=>x.n).join(' y '))+` (${r.win[0].p} acierto${r.win[0].p===1?'':'s'})`:'Nadie acertó'}${mine?` · Tú: ${mine.p} de ${mine.t}`:''}</small></div></div>`}).join('')}</section>`:'<p class="note">Cuando acabe el primer torneo con apuestas, aquí saldrá quién lo ganó.</p>';
+    h+=`<p class="note">Temporada: suma de aciertos de todos los torneos. 🏆 = torneos ganados en la porra.</p>`}
   const ms=((LIVE&&LIVE.matches)||[]);
   const up=ms.filter(m=>m.status==='upcoming'&&m.teams.every(t=>t.players.length));
   const others=u=>Object.entries(PD.picks[u]||{});
@@ -1006,8 +1024,8 @@ async function porraClick(b){
     if(b.id==='pleave'){if(!confirmLeave())return;PG=null;PD=null;PDT=0;PERR='';store.set('por3-porra',null);render();return}
     if(b.dataset.pk){const[mid,i]=b.dataset.pk.split('|');const m=((LIVE&&LIVE.matches)||[]).find(x=>x.id===mid);if(!m)return;
       const nm=t=>t.players.map(surname).join(' / ');
-      (PD.picks[mid]=PD.picks[mid]||{})[PG.uid]=+i;PD.meta[mid]=PD.meta[mid]||{a:nm(m.teams[0]),b:nm(m.teams[1]),r:tr(m.round),d:Date.now()};render();
-      await porraPost({action:'pick',code:PG.code,uid:PG.uid,mid,pick:+i,meta:{a:nm(m.teams[0]),b:nm(m.teams[1]),r:tr(m.round),w:m.when||''}});toast('Apuntado ✓');porraLoad(true)}
+      (PD.picks[mid]=PD.picks[mid]||{})[PG.uid]=+i;PD.meta[mid]=PD.meta[mid]||{a:nm(m.teams[0]),b:nm(m.teams[1]),r:tr(m.round),d:Date.now(),t:curSlugP()};render();
+      await porraPost({action:'pick',code:PG.code,uid:PG.uid,mid,pick:+i,meta:{a:nm(m.teams[0]),b:nm(m.teams[1]),r:tr(m.round),w:m.when||'',t:curSlugP()}});toast('Apuntado ✓');porraLoad(true)}
   }catch(e){toast(String(e.message||e));porraLoad(true)}}
 let LEAVE=0;const confirmLeave=()=>{if(Date.now()-LEAVE<4000)return true;LEAVE=Date.now();toast('Pulsa otra vez para salir');return false};
 
@@ -1089,6 +1107,7 @@ document.addEventListener('click',e=>{
   if(b.id==='tvb'){TV=true;drawTV();try{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(e){}return}
   if(b.id==='tvx'){tvOff();return}
   if(b.dataset.sum){openSum(b.dataset.sum);return}
+  if(b.dataset.pv){PV=b.dataset.pv;render();return}
   if(b.id==='more'){showAll=!showAll;render();return}
   if(b.dataset.tf){tf=b.dataset.tf;render();return}
   if(b.dataset.tt){TT=b.dataset.tt;render();scrollTo(0,0);return}
