@@ -70,7 +70,7 @@ export default async function handler(req, res) {
       if (st) { try { const s = JSON.parse(st)[mid]; if (s && s.s !== 'upcoming') return out(res, 409, { error: 'Ese partido ya ha empezado' }); } catch { } }
       await kv('HSET', K(code).p, `${mid}|${uid}`, String(pick));
       const m = b.meta || {};
-      const meta = { a: String(m.a || '').slice(0, 60), b: String(m.b || '').slice(0, 60), r: String(m.r || '').slice(0, 60), w: String(m.w || '').slice(0, 30), d: Date.now() };
+      const meta = { a: String(m.a || '').slice(0, 60), b: String(m.b || '').slice(0, 60), r: String(m.r || '').slice(0, 60), w: String(m.w || '').slice(0, 30), t: String(m.t || '').replace(/[^a-z0-9-]/g, '').slice(0, 20), d: Date.now() };
       await kv('HSETNX', K(code).x, mid, JSON.stringify(meta));
       return out(res, 200, { ok: true });
     }
