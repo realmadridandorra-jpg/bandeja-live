@@ -5,7 +5,7 @@
 // La respuesta se guarda en el CDN de Vercel (10 s con partidos en juego, 60 s si no),
 // así que al marcador oficial le llega como mucho una petición cada 10 s aunque mire mucha gente.
 import { fetchDay, parseDay } from '../lib/fip.js';
-import { currentTournament, byId, today } from '../lib/calendar.js';
+import { resolveCurrent, byId, today } from '../lib/calendar.js';
 import { demoMatches } from '../lib/demo.js';
 import { record } from '../lib/progress.js';
 
@@ -19,7 +19,7 @@ export default async function handler(req, res) {
   }
 
   const raw = (q.get('id') || '').trim();
-  const t = (/^[A-Z]{2,5}-\d{4}-\d{2,6}$/i.test(raw) && (byId(raw) || { id: raw.toUpperCase(), name: raw.toUpperCase() })) || currentTournament();
+  const t = (/^[A-Z]{2,5}-\d{4}-\d{2,6}$/i.test(raw) && (byId(raw) || { id: raw.toUpperCase(), name: raw.toUpperCase() })) || await resolveCurrent();
   const d = today();
   const phase = t.start > d ? 'upcoming' : t.end < d ? 'finished' : 'live';
   const day = /^\d{1,2}$/.test(q.get('day') || '') ? q.get('day') : (phase === 'finished' ? String(t.days || '') : '');

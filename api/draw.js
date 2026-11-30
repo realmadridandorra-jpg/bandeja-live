@@ -1,7 +1,7 @@
 // GET /api/draw?id=FIP-2026-XXXX → cuadro principal del torneo por rondas (masculino y femenino),
 // y la previa (MQ/WQ), reconstruidos con los partidos de todos los días del marcador oficial.
 import { fetchDay, parseDay } from '../lib/fip.js';
-import { currentTournament, byId, today } from '../lib/calendar.js';
+import { resolveCurrent, byId, today } from '../lib/calendar.js';
 
 const ORDER = ['round of 64', 'round of 32', 'round of 16', 'quarter', 'semi', 'final'];
 const rank = r => { const s = r.toLowerCase(); const i = ORDER.findIndex(k => s.includes(k)); return i < 0 ? -1 : i; };
@@ -9,7 +9,7 @@ const rank = r => { const s = r.toLowerCase(); const i = ORDER.findIndex(k => s.
 export default async function handler(req, res) {
   const q = new URL(req.url, 'http://x').searchParams;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  const t = byId(q.get('id') || '') || currentTournament();
+  const t = byId(q.get('id') || '') || await resolveCurrent();
   try {
     const first = parseDay((await fetchDay(t.id, 1)).body);
     const n = first.days.length || t.days || 8;

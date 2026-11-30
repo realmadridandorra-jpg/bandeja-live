@@ -2,7 +2,7 @@
 // Mira el marcador oficial, compara con la vez anterior y avisa a quien sigue a esos jugadores:
 // cuando empieza el partido, cuando acaba cada set y cuando termina.
 import { fetchDay, parseDay } from '../lib/fip.js';
-import { currentTournament, today } from '../lib/calendar.js';
+import { resolveCurrent, today } from '../lib/calendar.js';
 import { kv } from '../lib/kv.js';
 import { send, norm, surname } from '../lib/push.js';
 import { record } from '../lib/progress.js';
@@ -46,7 +46,7 @@ export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
   try {
-    const t = currentTournament();
+    const t = await resolveCurrent();
     const d = today();
     if (!(t.start <= d && d <= t.end)) return res.status(200).end(JSON.stringify({ idle: 'no hay torneo hoy' }));
     const p = parseDay((await fetchDay(t.id, '')).body);
