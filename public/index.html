@@ -439,7 +439,7 @@ function sumCalc(slug){const D=SUMD[slug];if(!D||!D.list)return null;const L=D.l
   let lg=null,lgn=0;for(const m of L){const n=[...m.sa,...m.sb].reduce((s,x)=>s+(+x||0),0);if(n>lgn){lgn=n;lg=m}}
   let porra=null;if(PD&&PG){const ids=new Set(L.map(m=>m.id));let t=0,p=0;for(const[mid,pk] of Object.entries(PD.picks||{})){if(!ids.has(mid))continue;const v=pk[PG.uid],w=PD.results[mid];if(v==null||w==null)continue;t++;if(v===w)p++}if(t)porra={p,t}}
   return{name:D.name,n:L.length,fM:fin('MD'),fF:fin('WD'),up:ups>1.2?up:null,lg,lgn,three:L.filter(m=>m.sa.length>=3).length,porra}}
-const sumNm=ps=>ps.map(p=>titleName(surname(p))).join(' / ');
+const sumNm=ps=>ps.map(p=>{const w=String(p).split(/\s+/).filter(x=>!/\.$/.test(x));return titleName(/^(di|de|del|la|da|van|von)$/i.test(w[0]||'')?w.slice(0,2).join(' '):(w[0]||p))}).join(' / ');
 const sumLine=m=>{const W=m.w?m.b:m.a,Lo=m.w?m.a:m.b,ws=m.w?m.sb:m.sa,ls=m.w?m.sa:m.sb;return{w:sumNm(W),l:sumNm(Lo),sc:ws.map((x,i)=>`${x}-${ls[i]??''}`).join(' ')}};
 function drawSum(){const D=SUMD[SUMS]||{loading:1},t=CAL.find(c=>c.slug===SUMS)||{name:''};
   let h=`<div class="row-l" style="margin:0 0 8px"><strong style="color:var(--ink)">📋 Resumen · ${esc(t.name)}</strong><button class="btn ghost sm" id="closeSheet">Cerrar</button></div>`;
