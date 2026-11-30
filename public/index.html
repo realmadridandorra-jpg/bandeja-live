@@ -274,6 +274,12 @@ select{background:#fff}
 @media(prefers-reduced-motion:reduce){.live::before,.pt.flash{animation:none}.toast{transition:none}}
 
 /* ---- menos scroll ---- */
+.fvs{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px;scrollbar-width:none}.fvs::-webkit-scrollbar{display:none}
+.fvi{flex:none;border:1px solid #ffffff33;border-radius:999px;padding:6px 11px;font:600 13px Barlow,sans-serif;color:#fff;background:#ffffff12;white-space:nowrap}.fvi small{font-weight:500;opacity:.8;margin-left:3px}
+.fvi.lv{border-color:var(--coral);background:#ff5a4a22}.fvi.up{border-color:var(--ball)}.fvi.off{opacity:.55}.fvi[data-match]{cursor:pointer}
+.cdown{display:flex;align-items:baseline;gap:7px;margin-top:8px}.cdown b{font:800 36px/1 "Barlow Condensed",sans-serif;color:var(--ball)}.cdown span{font-weight:600;opacity:.9}.tr .cdown b{color:var(--court)}
+.fnote{margin:6px 0 0;font-size:13px;opacity:.8;line-height:1.35}
+.nrs{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0}.nr .pn small{display:block}.nd{font:700 14px "Barlow Condensed",sans-serif;color:var(--ball);white-space:nowrap}
 header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:calc(12px + env(safe-area-inset-top)) 64px 10px 18px}
 header .brand{margin:0}header h1{font-size:24px;margin:0;line-height:1.1}header p{display:none}
 .hsearch{top:calc(8px + env(safe-area-inset-top))!important}
@@ -408,6 +414,15 @@ function mergeResults(auto){
     RES[slug]=out;}
 }
 const tStatus=t=>TODAY<t.start?'prox':TODAY>t.end?'fin':'live';
+const HOYL=new Date().toLocaleDateString('sv');
+const faltan=t=>Math.round((d0(t.start)-d0(HOYL))/864e5);
+function cdown(t){const n=faltan(t);if(n<=0)return'';return`<div class="cdown"><b>${n}</b><span>${n===1?'día':'días'} para empezar</span></div>`}
+function favStrip(ms){if(!FAV.size)return'';
+  const fm=(m,f)=>m.teams.find(t=>t.players.some(p=>norm(surname(p))===f));
+  return`<div class="fvs" aria-label="Tus favoritos hoy">${[...FAV].map(f=>{const m=ms.find(x=>fm(x,f));let st='hoy no juega',c='off';
+    if(m){if(m.status==='live'){st='en juego';c='lv'}else if(m.status==='finished'){st=fm(m,f).winner?'ganó ✓':'perdió';c='fn'}else{const e=esOf(m.when);const[,h]=hora(m.when);st=e?e+' 🇪🇸':(h||'hoy');c='up'}}
+    const at=m&&m.status!=='upcoming'?` data-match="${esc(m.id)}" data-tid="${esc(m.tid||'')}" data-year="${esc(m.year||'')}" data-st="${m.status}"`:'';
+    return`<span class="fvi ${c}"${at}>★ ${esc(titleName(f.replace(/\b\w/g,x=>x.toUpperCase())))} <small>${esc(st)}</small></span>`}).join('')}</div>`}
 
 /* ---------- estado ---------- */
 let tab='directo',sub='auto',CFG=store.get('bandeja-live-cfg',{id:'',demo:false});
@@ -483,7 +498,7 @@ async function poll(force){
       PST[m.id]=m.status;
     }
     for(const m of d.matches||[])for(const t of m.teams)learn(t.players,t.flags);
-    LIVE=d;LERR='';LAT=Date.now();pinTick();
+    LIVE=d;LERR='';LAT=Date.now();pinTick();{const ce=d.tournament&&CAL.find(c=>c.id===d.tournament.id);if(ce&&d.tournament.end>ce.end)ce.end=d.tournament.end}
   }catch(e){LERR=location.protocol==='file:'?'Abre la app desde tu web para recibir el marcador.':'Sin conexión con el servidor. Reintentando…'}
   loading=false;if(tab==='directo'&&sub==='auto'&&!document.querySelector('details[open]')&&!document.activeElement.matches('input,select'))render();
 }
@@ -540,9 +555,10 @@ function rDirecto(){
   const favs=ms.filter(matchFav);
   const days=(LIVE&&LIVE.days)||[];
   let h='';
-  if(T&&LIVE.source!=='demo')h+=`<article class="card hero">${T.phase==='live'?'<span class="live">En juego</span>':T.phase==='upcoming'?'<span>Próximo torneo</span>':'<span>Último torneo</span>'}<h2>${esc(T.name)}${T.city?' · '+esc(T.city):''}</h2><div class="meta">${T.cat?`<span class="tag ${esc(T.cat)}">${esc(T.cat)}</span>`:''}${T.start?`<span>${rng(T.start,T.end)}</span>`:''}</div></article>`;
+  if(T&&LIVE.source!=='demo')h+=`<article class="card hero">${T.phase==='live'?'<span class="live">En juego</span>':T.phase==='upcoming'?'<span>Próximo torneo</span>':'<span>Último torneo</span>'}<h2>${esc(T.name)}${T.city?' · '+esc(T.city):''}</h2><div class="meta">${T.cat?`<span class="tag ${esc(T.cat)}">${esc(T.cat)}</span>`:''}${T.start?`<span>${rng(T.start,T.end)}</span>`:''}</div>${T.phase==='upcoming'&&T.start?cdown(T)+(T.cat==='Finals'?FINN:''):''}</article>`;
   if(days.length)h+=`<div class="seg" role="group" aria-label="Días del torneo">${days.map(d=>{const[m,dd]=d.label.split(' ');return`<button class="chip" data-day="${d.n}" aria-pressed="${(DAY?Number(DAY)===d.n:d.active)}">${EN_W[d.week]||d.week}<small>${dd} ${EN_M[m]||''}</small></button>`}).join('')}</div>`;
   h+=`<div class="row-l"><span>${LIVE&&LIVE.source==='demo'?'<strong>Modo demostración</strong> · ':''}${T&&T.dayLabel?(DAY?'':'Hoy, ')+esc(dayEs(T.dayLabel))+' · ':''}${ago()}</span><button class="btn ghost sm" id="refresh">Actualizar</button></div>`;
+  if(LIVE&&ms.length)h+=favStrip(ms);
   if(LERR)h+=`<div class="card empty">${esc(LERR)}</div>`;
   else if(!LIVE)h+=`<div class="card empty">Cargando el marcador…</div>`;
   else if(!ms.length)h+=`<div class="card empty">${esc(LIVE.message||'No hay partidos.')}</div>`;
@@ -686,11 +702,15 @@ function card(t){
   return`<article class="card tr fbg"${tflag(t)}><div class="dt"><b>${a.getDate()}</b><small>${MES[a.getMonth()]}</small></div><div>
   <div class="meta" style="gap:6px;align-items:center"><span class="tag ${t.cat}">${t.cat}</span>${s==='live'?'<span class="live">En juego</span>':s==='prox'?'<span>Próximo</span>':''}</div>
   <h3 style="margin-top:6px">${esc(t.name)}</h3><div class="meta"><span>${esc(t.city)}</span><span>${rng(t.start,t.end)}</span></div>
+  ${s==='prox'?cdown(t)+(t.cat==='Finals'?FINN:''):''}
   ${r&&(r.m||r.f)?`<div class="fin">${fin(r.m,'Masc.')}${fin(r.f,'Fem.')}</div>`:''}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${s==='live'?`<button class="btn ball sm" data-golive="1">Ver en directo</button>`:''}${s!=='prox'?`<button class="btn ghost sm" data-godraw="${t.id}">Ver cuadro</button>`:''}</div>
-  ${t.end>=TODAY?`<p class="watch">📺 <a href="${YT}" target="_blank" rel="noopener">YouTube</a> hasta octavos · <a href="${RB}" target="_blank" rel="noopener">Red Bull TV</a> desde cuartos</p>`:''}
+  ${s==='live'?`<p class="watch">📺 <a href="${YT}" target="_blank" rel="noopener">YouTube</a> hasta octavos · <a href="${RB}" target="_blank" rel="noopener">Red Bull TV</a> desde cuartos</p>`:''}
   </div></article>`;
 }
+const FINN='<p class="fnote">Juegan las 8 mejores parejas del año, masculinas y femeninas. La lista se cierra al terminar México y el cuadro saldrá en la pestaña Cuadro en cuanto se sortee.</p>';
+function nextRow(t){const a=d0(t.start),n=faltan(t);
+  return`<div class="pr nr fbg"${tflag(t)}><div class="nrs"><span class="pd">${a.getDate()}<br><small style="font:500 12px Barlow;color:var(--mute)">${MES[a.getMonth()]}</small></span><span class="pn"><b>${esc(t.name)}</b><span class="tag ${t.cat}">${t.cat}</span><small>${esc(t.city)} · ${rng(t.start,t.end)}</small></span><span class="nd">${n>0?`en ${n} d`:''}</span></div></div>`}
 function pastRow(t){const r=RES[t.slug]||{},a=d0(t.start);
   const w=g=>r[g]&&r[g][0]?r[g][0]:'';const sm=[w('m'),w('f')].filter(Boolean).join(' · ')||'Campeones pendientes';
   return`<details class="pr fbg"${tflag(t)}><summary><span class="pd">${a.getDate()}<br><small style="font:500 12px Barlow;color:var(--mute)">${MES[a.getMonth()]}</small></span><span class="pn"><b>${esc(t.name)}</b><span class="tag ${t.cat}">${t.cat}</span><small>${esc(sm)}</small></span><span class="chev">›</span></summary>
@@ -699,7 +719,8 @@ function rTorneos(){
   const up=CAL.filter(t=>tStatus(t)!=='fin'),allPast=CAL.filter(t=>tStatus(t)==='fin').reverse();
   let h=`<div class="seg" role="tablist" aria-label="Torneos"><button class="chip" data-tt="cal" aria-pressed="${TT==='cal'}">En juego y próximos (${up.length})</button><button class="chip" data-tt="past" aria-pressed="${TT==='past'}">Ya jugados (${allPast.length})</button></div>`;
   if(TT==='cal'){
-    h+=`<details class="card glass mapd" ${MAPOPEN?'open':''}><summary>🗺️ Mapa de la temporada</summary><div class="smap" data-map="season"></div></details>`+(up.length?up.map(card).join(''):'<div class="card empty">La temporada ha terminado.</div>');
+    h+=`<details class="card glass mapd" ${MAPOPEN?'open':''}><summary>🗺️ Mapa de la temporada</summary><div class="smap" data-map="season"></div></details>`+(up.length?(()=>{const lv=up.filter(t=>tStatus(t)==='live'),px=up.filter(t=>tStatus(t)==='prox');
+      return lv.map(card).join('')+(px[0]?card(px[0]):'')+(px.length>1?`<h2 class="sec">Después</h2><section class="card" style="padding:2px 14px">${px.slice(1).map(nextRow).join('')}</section>`:'')})():'<div class="card empty">La temporada ha terminado.</div>');
   }else{
     const F=[['todos','Todos'],['Major','Major'],['P1','P1'],['P2','P2']];
     const past=allPast.filter(t=>tf==='todos'||t.cat===tf);
