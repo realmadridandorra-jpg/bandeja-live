@@ -274,6 +274,7 @@ select{background:#fff}
 @media(prefers-reduced-motion:reduce){.live::before,.pt.flash{animation:none}.toast{transition:none}}
 
 /* ---- menos scroll ---- */
+.fqd{margin-top:8px}.fqd summary{cursor:pointer;font-weight:700;font-size:14px}.fq{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.fq b{display:block;margin-bottom:4px;font-size:13px}.fq span{display:block;font-size:13px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pbar{display:grid;grid-template-columns:auto 1fr auto;gap:7px;align-items:center;font:700 12px Barlow,sans-serif;margin-top:7px;color:var(--mute)}.pbar>div{height:6px;border-radius:3px;background:var(--ball);overflow:hidden}.pbar i{display:block;height:100%;background:var(--court)}.pbar .pa{color:var(--court)}.pbar small{grid-column:1/-1;font-weight:500;font-size:11px;margin-top:-3px}
 .tv{position:fixed;inset:0;z-index:8;display:none;background:radial-gradient(circle at 80% 0,#1f3fa8 0,#071233 55%,#040a1f 100%);overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 18px 24px}.tv.on{display:block}
 .tvh{display:flex;align-items:center;gap:14px;color:#fff;margin-bottom:14px;flex-wrap:wrap}.tvh b{font:900 26px Barlow,sans-serif}.tvh b span{color:var(--ball)}.tvh .tvn{font-weight:700;font-size:18px;opacity:.9}.tvh .tvc{margin-left:auto;font:800 30px "Barlow Condensed",sans-serif}
@@ -439,7 +440,7 @@ function sumCalc(slug){const D=SUMD[slug];if(!D||!D.list)return null;const L=D.l
   let lg=null,lgn=0;for(const m of L){const n=[...m.sa,...m.sb].reduce((s,x)=>s+(+x||0),0);if(n>lgn){lgn=n;lg=m}}
   let porra=null;if(PD&&PG){const ids=new Set(L.map(m=>m.id));let t=0,p=0;for(const[mid,pk] of Object.entries(PD.picks||{})){if(!ids.has(mid))continue;const v=pk[PG.uid],w=PD.results[mid];if(v==null||w==null)continue;t++;if(v===w)p++}if(t)porra={p,t}}
   return{name:D.name,n:L.length,fM:fin('MD'),fF:fin('WD'),up:ups>1.2?up:null,lg,lgn,three:L.filter(m=>m.sa.length>=3).length,porra}}
-const sumNm=ps=>ps.map(p=>{const w=String(p).split(/\s+/).filter(x=>!/\.$/.test(x));return titleName(/^(di|de|del|la|da|van|von)$/i.test(w[0]||'')?w.slice(0,2).join(' '):(w[0]||p))}).join(' / ');
+const sumNm=ps=>ps.map(dispSur).join(' / ');
 const sumLine=m=>{const W=m.w?m.b:m.a,Lo=m.w?m.a:m.b,ws=m.w?m.sb:m.sa,ls=m.w?m.sa:m.sb;return{w:sumNm(W),l:sumNm(Lo),sc:ws.map((x,i)=>`${x}-${ls[i]??''}`).join(' ')}};
 function drawSum(){const D=SUMD[SUMS]||{loading:1},t=CAL.find(c=>c.slug===SUMS)||{name:''};
   let h=`<div class="row-l" style="margin:0 0 8px"><strong style="color:var(--ink)">📋 Resumen · ${esc(t.name)}</strong><button class="btn ghost sm" id="closeSheet">Cerrar</button></div>`;
@@ -595,7 +596,8 @@ function upRow(m,showCourt){
     <div class="uh">${pre?`<small>${pre}</small>`:''}<b class="${/^\d/.test(t)?'':'txt'}">${esc(t)}</b>${esOf(m.when)?`<small class="es">🇪🇸 ${esOf(m.when)}</small>`:''}</div>
     <div><div class="ur">${esc(tr(m.round))}${showCourt?' · '+esc(tr(m.court)):''}</div>${pair(a)}<div class="vs">contra</div>${pair(b)}${probBar(m)}</div></div>`;
 }
-const short=t=>t.players.map(p=>titleName(surname(p))).join('/')||'Por decidir';
+const dispSur=p=>{const w=String(p).split(/\s+/).filter(x=>!/\.$/.test(x));return titleName(/^(di|de|del|la|da|van|von)$/i.test(w[0]||'')&&w[1]?w[0]+' '+w[1]:(w[0]||surname(p)))};
+const short=t=>t.players.map(dispSur).join('/')||'Por decidir';
 function nextLine(m,extra){const[pre,t]=hora(m.when);
   return`<div class="nx" data-match="${esc(m.id)}" data-tid="${esc(m.tid||'')}" data-year="${esc(m.year||'')}" data-st="${m.status}"><span class="nt">${pre?pre+' '+esc(t):esc(t==='Después'?'Después':'Luego · '+t)}${esOf(m.when)?` <small>(${esOf(m.when)} 🇪🇸)</small>`:''}</span><span class="np">${esc(short(m.teams[0]))} <i>vs</i> ${esc(short(m.teams[1]))}</span>${extra?`<span class="more">y ${extra} partido${extra>1?'s':''} más en esta pista · toca «Todos seguidos» para verlos</span>`:''}</div>`}
 function courtsView(P){
@@ -617,7 +619,7 @@ function rDirecto(){
   const favs=ms.filter(matchFav);
   const days=(LIVE&&LIVE.days)||[];
   let h='';
-  if(T&&LIVE.source!=='demo')h+=`<article class="card hero">${T.phase==='live'?'<span class="live">En juego</span>':T.phase==='upcoming'?'<span>Próximo torneo</span>':'<span>Último torneo</span>'}<h2>${esc(T.name)}${T.city?' · '+esc(T.city):''}</h2><div class="meta">${T.cat?`<span class="tag ${esc(T.cat)}">${esc(T.cat)}</span>`:''}${T.start?`<span>${rng(T.start,T.end)}</span>`:''}</div>${T.phase==='upcoming'&&T.start?cdown(T)+(T.cat==='Finals'?FINN:''):''}${T.phase==='finished'&&CAL.find(c=>c.id===T.id)?`<button class="btn ghost sm" data-sum="${CAL.find(c=>c.id===T.id).slug}" style="margin-top:8px">📋 Resumen del torneo</button>`:''}</article>`;
+  if(T&&LIVE.source!=='demo')h+=`<article class="card hero">${T.phase==='live'?'<span class="live">En juego</span>':T.phase==='upcoming'?'<span>Próximo torneo</span>':'<span>Último torneo</span>'}<h2>${esc(T.name)}${T.city?' · '+esc(T.city):''}</h2><div class="meta">${T.cat?`<span class="tag ${esc(T.cat)}">${esc(T.cat)}</span>`:''}${T.start?`<span>${rng(T.start,T.end)}</span>`:''}</div>${T.phase==='upcoming'&&T.start?cdown(T)+(T.cat==='Finals'?FINN.replace('${FQ}',finqHTML()):''):''}${T.phase==='finished'&&CAL.find(c=>c.id===T.id)?`<button class="btn ghost sm" data-sum="${CAL.find(c=>c.id===T.id).slug}" style="margin-top:8px">📋 Resumen del torneo</button>`:''}</article>`;
   if(days.length)h+=`<div class="seg" role="group" aria-label="Días del torneo">${days.map(d=>{const[m,dd]=d.label.split(' ');return`<button class="chip" data-day="${d.n}" aria-pressed="${(DAY?Number(DAY)===d.n:d.active)}">${EN_W[d.week]||d.week}<small>${dd} ${EN_M[m]||''}</small></button>`}).join('')}</div>`;
   h+=`<div class="row-l"><span>${LIVE&&LIVE.source==='demo'?'<strong>Modo demostración</strong> · ':''}${T&&T.dayLabel?(DAY?'':'Hoy, ')+esc(dayEs(T.dayLabel))+' · ':''}${ago()}</span><span style="display:flex;gap:6px"><button class="btn ghost sm" id="tvb" aria-label="Pantalla grande" title="Pantalla grande">📺</button><button class="btn ghost sm" id="refresh">Actualizar</button></span></div>`;
   if(LIVE&&ms.length)h+=favStrip(ms);
@@ -737,11 +739,12 @@ function bracket(rounds){
   return h+'</div></div>';
 }
 function rCuadro(){
-  const avail=CAL.filter(t=>t.start<=TODAY);
+  const avail=CAL.filter(t=>t.start<=TODAY||faltan(t)<=7);
   if(!DRAW.id){const cur=avail.find(t=>tStatus(t)==='live')||avail[avail.length-1];loadDraw(cur.id);return}
   const t=CAL.find(x=>x.id===DRAW.id)||{name:DRAW.id};
   let h=`<label for="tsel" class="sr">Torneo</label><div class="dctl"><select id="tsel">${[...avail].reverse().map(x=>`<option value="${x.id}" ${x.id===DRAW.id?'selected':''}>${esc(x.name)} · ${rng(x.start,x.end)}</option>`).join('')}</select>
-  <div class="seg sm1"><button class="chip" data-g="MD" aria-pressed="${DRAW.g==='MD'}">Masculino</button><button class="chip" data-g="WD" aria-pressed="${DRAW.g==='WD'}">Femenino</button><i class="sep"></i><button class="chip" data-dk="main" aria-pressed="${DRAW.k!=='q'}">🏆 Final</button><button class="chip" data-dk="q" aria-pressed="${DRAW.k==='q'}">🔑 Previa</button></div></div>`;
+  <div class="seg sm1"><button class="chip" data-g="MD" aria-pressed="${DRAW.g==='MD'}">Masculino</button><button class="chip" data-g="WD" aria-pressed="${DRAW.g==='WD'}">Femenino</button>${t.cat==='Finals'?'':`<i class="sep"></i><button class="chip" data-dk="main" aria-pressed="${DRAW.k!=='q'}">🏆 Final</button><button class="chip" data-dk="q" aria-pressed="${DRAW.k==='q'}">🔑 Previa</button>`}</div></div>`;
+  if(t.cat==='Finals'&&DRAW.k==='q')DRAW.k='main';
   if(!DRAW.data&&!DRAW.err)h+='<div class="card empty">Cargando el cuadro de todos los días…</div>';
   else if(DRAW.err&&!(DRAW.data&&DRAW.data.draw[DRAW.g].length))h+=`<div class="card empty">${esc(DRAW.err)}</div>`;
   else if(DRAW.k==='q'){
@@ -751,7 +754,7 @@ function rCuadro(){
   }
   else{
     const rounds=DRAW.data.draw[DRAW.g]||[];
-    if(!rounds.length)h+='<div class="card empty">El cuadro principal aún no ha empezado.</div>';
+    if(!rounds.length)h+=t.cat==='Finals'?`<div class="card"><p style="margin:0 0 6px"><b>El sorteo aún no se ha publicado.</b> ${faltan(t)>0?`Empieza en ${faltan(t)} días.`:''} En cuanto se sortee, aquí verás los cuartos, las semis y la final.</p>${finqHTML()}</div>`:'<div class="card empty">El cuadro principal aún no ha empezado.</div>';
     else h+=bracket(rounds)+(PFS[t.slug]?`<p style="text-align:center;margin:12px 0 0"><a class="btn ghost sm pfl" href="https://www.padelfip.com/es/eventos/${PFS[t.slug]}/?tab=Cuadros" target="_blank" rel="noopener">Ver el cuadro oficial completo en padelfip ↗</a></p>`:'')+`<p class="note">Cuadro principal de ${esc(t.name)}. Las parejas que entran directamente en una ronda aparecen cuando su partido entra en el orden de juego. Desliza hacia los lados para avanzar de ronda y toca un partido para ver sus estadísticas.</p>`;
   }
   view.innerHTML=h;
@@ -766,13 +769,16 @@ function card(t){
   return`<article class="card tr fbg"${tflag(t)}><div class="dt"><b>${a.getDate()}</b><small>${MES[a.getMonth()]}</small></div><div>
   <div class="meta" style="gap:6px;align-items:center"><span class="tag ${t.cat}">${t.cat}</span>${s==='live'?'<span class="live">En juego</span>':s==='prox'?'<span>Próximo</span>':''}</div>
   <h3 style="margin-top:6px">${esc(t.name)}</h3><div class="meta"><span>${esc(t.city)}</span><span>${rng(t.start,t.end)}</span></div>
-  ${s==='prox'?cdown(t)+(t.cat==='Finals'?FINN:''):''}
+  ${s==='prox'?cdown(t)+(t.cat==='Finals'?FINN.replace('${FQ}',finqHTML()):''):''}
   ${r&&(r.m||r.f)?`<div class="fin">${fin(r.m,'Masc.')}${fin(r.f,'Fem.')}</div>`:''}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${s==='live'?`<button class="btn ball sm" data-golive="1">Ver en directo</button>`:''}${s!=='prox'?`<button class="btn ghost sm" data-godraw="${t.id}">Ver cuadro</button><button class="btn ghost sm" data-sum="${t.slug}">📋 Resumen</button>`:''}</div>
   ${s==='live'?`<p class="watch">📺 <a href="${YT}" target="_blank" rel="noopener">YouTube</a> hasta octavos · <a href="${RB}" target="_blank" rel="noopener">Red Bull TV</a> desde cuartos</p>`:''}
   </div></article>`;
 }
-const FINN='<p class="fnote">Juegan las 8 mejores parejas del año, masculinas y femeninas. La lista se cierra al terminar México y el cuadro saldrá en la pestaña Cuadro en cuanto se sortee.</p>';
+const FINQ={MD:[['Agustín Tapia','ARG'],['Arturo Coello','ESP'],['Ale Galán','ESP'],['Fede Chingotto','ARG'],['Juan Lebrón','ESP'],['Leo Augsburger','ARG'],['Franco Stupaczuk','ARG'],['Jon Sanz','ESP'],['Mike Yanguas','ESP'],['Paquito Navarro','ESP'],['Martín Di Nenno','ARG'],['Fran Guerrero','ESP'],['Gonza Alfonso','ARG'],['Tino Libaak','ARG'],['Juan Tello','ARG'],['Maxi Arce','ARG']],
+ WD:[['Delfi Brea','ARG'],['Gemma Triay','ESP'],['Ari Sánchez','ESP'],['Andrea Ustero','ESP'],['Paula Josemaría','ESP'],['Bea González','ESP'],['Claudia Fernández','ESP'],['Martina Calvo','ESP'],['Sofía Araújo','POR'],['Claudia Jensen','ESP'],['Marta Ortega','ESP'],['Tamara Icardo','ESP'],['Marina Guinart','ESP'],['Alejandra Alonso','ESP'],['Alejandra Salazar','ESP'],['Vero Virseda','ESP']]};
+const finqHTML=()=>`<div class="fq">${[['MD','👨 Masculino'],['WD','👩 Femenino']].map(([g,l])=>`<div><b>${l}</b>${FINQ[g].map(([n,c])=>`<span>${flagE(c)} ${esc(n)}</span>`).join('')}</div>`).join('')}</div>`;
+const FINN='<p class="fnote">Juegan los 16 mejores jugadores y las 16 mejores jugadoras del año (8 parejas por cuadro): cuartos, semis y final. El cuadro saldrá en la pestaña Cuadro en cuanto se sortee.</p><details class="fqd"><summary>Ver los 32 clasificados</summary>'+'${FQ}'+'</details>';
 function nextRow(t){const a=d0(t.start),n=faltan(t);
   return`<div class="pr nr fbg"${tflag(t)}><div class="nrs"><span class="pd">${a.getDate()}<br><small style="font:500 12px Barlow;color:var(--mute)">${MES[a.getMonth()]}</small></span><span class="pn"><b>${esc(t.name)}</b><span class="tag ${t.cat}">${t.cat}</span><small>${esc(t.city)} · ${rng(t.start,t.end)}</small></span><span class="nd">${n>0?`en ${n} d`:''}</span></div></div>`}
 function pastRow(t){const r=RES[t.slug]||{},a=d0(t.start);
