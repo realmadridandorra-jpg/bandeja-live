@@ -813,6 +813,49 @@ function rTitulos(){
   <p class="note">Se actualiza solo con cada final del marcador oficial. Ranking oficial en <a href="https://www.padelfip.com/es/">padelfip.com</a>.</p>`;
 }
 
+/* ---------- resumen de la temporada ---------- */
+let SEA=null,SEAE='',SEAL=false;
+async function loadSea(){if(SEAL)return;SEAL=true;try{const r=await fetch('/api/player?season=1');if(!r.ok)throw 0;SEA=await r.json();SEAE=''}catch(e){SEAE='No se pudo cargar el resumen de la temporada.'}SEAL=false;if(tab==='ranking'&&RK.v==='sea')render()}
+function seaPorra(){if(!PG||!PD)return null;const t=porraSeason().tot;return t.length&&t[0].p>0?t:null}
+function rTemporada(){
+  if(!SEA){view.innerHTML=`<div class="card empty">${SEAE?esc(SEAE):'Preparando el resumen de la temporada…'}</div>`;if(!SEAE)loadSea();return}
+  if(PG&&!PD)porraLoad(true);
+  const e=tg==='m'?'MD':'WD',G=SEA.g[e],nT=SEA.tours.length,fin=CAL.find(c=>c.cat==='Finals'),acabada=fin&&TODAY>fin.end;
+  const it=(ic,lab,big,sm)=>`<div><small>${ic} ${lab}</small><b>${esc(big)}</b>${sm?`<small>${esc(sm)}</small>`:''}</div>`;
+  let h=`<section class="card"><h2 style="font-size:26px;margin:0">Temporada 2026</h2><p class="meta" style="margin:2px 0 10px">${acabada?'Temporada terminada':'En juego · se completa con el Finals'}</p>
+  <div class="sumn"><span><em>${nT}</em>torneos</span><span><em>${SEA.matches.toLocaleString('es-ES')}</em>partidos</span><span><em>${SEA.three}</em>a 3 sets</span></div>
+  <div class="seg" style="margin:0 0 8px"><button class="chip" data-tg="m" aria-pressed="${tg==='m'}">Masculino</button><button class="chip" data-tg="f" aria-pressed="${tg==='f'}">Femenino</button></div>
+  <div class="sumc">`;
+  if(G.titles[0])h+=it('👑','Pareja del año',G.titles[0].p,`${G.titles[0].n} títulos`+(G.titles[1]?` · después: ${G.titles[1].p} (${G.titles[1].n})`:''));
+  if(G.wins[0])h+=it('💪','Más partidos ganados',titleName(G.wins[0].n),`${G.wins[0].w} victorias y ${G.wins[0].l} derrotas`);
+  if(G.streak.n)h+=it('🔥','Racha más larga',G.streak.p,`${G.streak.n} partidos seguidos ganados (hasta ${G.streak.until})`);
+  if(G.long.n)h+=it('⏱️','Partido más largo',`${G.long.w} ganan a ${G.long.l}`,`${G.long.n} juegos · ${G.long.sc} · ${G.long.t}, ${tr(G.long.r).toLowerCase()}`);
+  const pt=seaPorra();if(pt)h+=it('🎯','Vuestra porra',pt[0].n+(pt[0].u===PG.uid?' (tú)':''),`${pt[0].p} aciertos${pt[1]?` · después: ${pt[1].n} (${pt[1].p})`:''}`);
+  h+=`</div><button class="btn ball" id="shareSea" style="width:100%">📸 Compartir la temporada</button></section>`;
+  if(G.titles.length>1)h+=`<h3 class="ph">Más títulos</h3><section class="card plist">${G.titles.map((x,i)=>`<div class="pr2"><div><b>${i+1}. ${esc(x.p)}</b><small>${x.n} ${x.n===1?'título':'títulos'}: ${esc(x.t.join(', '))}</small></div></div>`).join('')}</section>`;
+  h+=`<details class="card fqd" style="padding:12px 14px"><summary>🏆 Campeones de cada torneo (${nT})</summary><div class="plist">${[...SEA.tours].reverse().map(t=>{const x=t[e];return`<div class="pr2"><div><b>${esc(t.name)}</b><small>${x?`${esc(x.w)} · ${esc(x.sc)}`:'—'}</small></div></div>`}).join('')}</div></details>`;
+  h+=`<p class="note">Cuenta todos los partidos del cuadro final de la temporada. Se actualiza solo.</p>`;
+  view.innerHTML=h}
+async function shareSea(){if(!SEA)return;const e=tg==='m'?'MD':'WD',G=SEA.g[e];
+  try{const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#13297a');g.addColorStop(1,'#050d24');x.fillStyle=g;x.fillRect(0,0,W,H);
+    const F=(w,z)=>`${w} ${z}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+    x.fillStyle='#fff';x.font=F(900,60);x.fillText('POR',80,140);const pw=x.measureText('POR').width;x.fillStyle='#e6f04a';x.fillText('3',92+pw,140);
+    x.fillStyle='#c8d4f5';x.font=F(600,30);x.fillText(e==='MD'?'CUADRO MASCULINO':'CUADRO FEMENINO',140+pw,138);
+    x.fillStyle='#fff';x.font=F(800,72);x.fillText('Temporada 2026',80,265);
+    x.fillStyle='#e6f04a';x.font=F(800,34);x.fillText(`${SEA.tours.length} torneos · ${SEA.matches.toLocaleString('es-ES')} partidos · ${SEA.three} a 3 sets`,80,325);
+    let y=375;const box=(lab,big,sm,hi)=>{x.fillStyle=hi?'rgba(230,240,74,.14)':'rgba(255,255,255,.07)';x.beginPath();x.roundRect(60,y,W-120,180,30);x.fill();if(hi){x.strokeStyle='#e6f04a';x.lineWidth=4;x.stroke()}
+      x.fillStyle='#9fbaff';x.font=F(700,30);x.fillText(lab,100,y+52);x.fillStyle='#fff';x.font=F(900,48);x.fillText(big.slice(0,34),100,y+112);x.fillStyle='#c8d4f5';x.font=F(500,30);x.fillText(sm.slice(0,54),100,y+155);y+=200};
+    if(G.titles[0])box('👑 PAREJA DEL AÑO',G.titles[0].p,`${G.titles[0].n} títulos`,true);
+    if(G.wins[0])box('💪 MÁS VICTORIAS',titleName(G.wins[0].n),`${G.wins[0].w} ganados · ${G.wins[0].l} perdidos`);
+    if(G.streak.n)box('🔥 RACHA MÁS LARGA',G.streak.p,`${G.streak.n} partidos seguidos ganados`);
+    if(G.long.n)box('⏱️ PARTIDO MÁS LARGO',`${G.long.w}`,`${G.long.n} juegos · ${G.long.sc} · ${G.long.t}`);
+    x.fillStyle='#9fbaff';x.font=F(600,30);x.fillText('bandeja-live-puce.vercel.app',80,H-70);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'por3-temporada.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Por3'});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='por3-temporada.png';document.body.append(a);a.click();a.remove();toast('Imagen guardada');
+  }catch(err){if(err&&err.name==='AbortError')return;toast('No se pudo crear la imagen')}}
+
 /* ---------- marcador manual ---------- */
 const KEY='bandeja-pro-score';
 const fresh=(o={})=>({a:o.a||'Pareja 1',b:o.b||'Pareja 2',ev:o.ev||'Partido',mode:o.mode||'star',bo:o.bo||3,sets:[],g:[0,0],p:[0,0],tb:false,srv:0,dc:0,win:null,t0:Date.now()});
@@ -890,8 +933,9 @@ let RK={g:store.get('bandeja-rkg','male'),v:'fip',data:null,err:''};
 async function loadRanking(){try{const d=await (await fetch('/api/ranking')).json();if(d.error)RK.err=d.error;else RK.data=d}catch(e){RK.err='No se pudo cargar el ranking.'}if(tab==='ranking')render()}
 let RKD={"date":"23/11/2026","male":[[1,"Arturo Coello","ESP",20211,0],[1,"Agustin Tapia","ARG",20211,0],[3,"Alejandro Galan","ESP",14033,0],[3,"Federico Chingotto","ARG",14033,0],[5,"Juan Lebron","ESP",8560,0],[6,"Leandro Augsburger","ARG",8483,0],[7,"Franco Stupaczuk","ARG",6180,0],[8,"Jon Sanz","ESP",5243,1],[9,"Francisco Navarro","ESP",5241,-1],[10,"Martin Di Nenno","ARG",4813,0],[11,"Miguel Yanguas","ESP",4796,0],[12,"Francisco Guerrero","ESP",4391,0],[13,"Jeronimo Gonzalez","ESP",3813,0],[14,"Juan Tello","ARG",3803,0],[15,"Jorge Nieto","ESP",3691,0],[16,"Maximiliano Arce Simo","ARG",3600,1],[17,"Gonzalo Alfonso","ARG",3598,-1],[18,"Javier Leal","ESP",3488,0],[19,"Valentino Gabriel Libaak","ARG",3358,1],[20,"Lucas Campagnolo","BRA",3346,-1],[21,"Eduardo Alonso","ESP",3328,0],[22,"Lucas Bergamini","BRA",3101,1],[23,"Aimar Goñi Lacabe","ESP",2920,1],[24,"Jairo Bautista","ESP",2891,-2],[25,"Javier Garrido","ESP",2683,0],[26,"Javier Garcia","ESP",2448,0],[27,"Juanlu Esbri","ESP",2380,0],[28,"Inigo Jofre","UAE",2368,0],[29,"Carlos Daniel Gutierrez","ARG",2253,0],[30,"Jose Jimenez Casas","ESP",2158,0]],"female":[[1,"Gemma Triay Pons","ESP",15831,0],[1,"Delfina Brea Senesi","ARG",15831,0],[3,"Beatriz Gonzalez Fernandez","ESP",13926,0],[4,"Ariana Sanchez Fallada","ESP",12333,0],[5,"Claudia Fernandez Sanchez","ESP",12306,0],[6,"Andrea Ustero Prieto","ESP",12096,0],[7,"Paula Josemaria Martin","ESP",11223,0],[8,"Martina Calvo Santamaria","ESP",8636,0],[9,"Claudia Jensen","ARG",5548,1],[10,"Sofia Araujo","POR",5423,-1],[11,"Marta Ortega Gallego","ESP",4693,0],[12,"Tamara Icardo Alcorisa","ESP",4618,0],[13,"Alejandra Alonso De Villa","ESP",3966,0],[14,"Marina Guinart España","ESP",3936,0],[15,"Veronica Virseda","ESP",3296,0],[16,"Aranzazu Osoro Ulrich","ARG",3273,1],[17,"Alejandra Salazar Bengoechea","ESP",3266,-1],[18,"Beatriz Caldera Sanchez","ESP",3233,0],[19,"Carmen Goenaga Garcia","ESP",3083,0],[20,"Raquel Eugenio Barrera","ESP",2918,0],[21,"Nuria Rodriguez","ESP",2836,1],[22,"Giulia Dal Pozzo","ITA",2820,1],[23,"Victoria Iglesias Segador","ESP",2696,-2],[24,"Lorena Rufo Ortiz","ESP",2583,1],[25,"Martina Fassio Goyeneche","ARG",2498,-1],[26,"Jimena Velasco Postiguillo","ESP",2383,1],[27,"Patricia Llaguno Zielinski","ESP",2368,-1],[28,"Jessica Castello Lopez","ESP",2213,3],[29,"Lucia Sainz Pelegri","ESP",2188,-1],[30,"Marta Barrera De La Fuente","ESP",2146,-1]]};
 function rRanking(){
-  const top2=`<div class="seg" role="tablist" aria-label="Ranking"><button class="chip" data-rkv="fip" aria-pressed="${RK.v!=='tit'}">🏅 Ranking FIP</button><button class="chip" data-rkv="tit" aria-pressed="${RK.v==='tit'}">🏆 Títulos 2026</button></div>`;
+  const top2=`<div class="seg sm1" role="tablist" aria-label="Ranking"><button class="chip" data-rkv="fip" aria-pressed="${RK.v==='fip'}">🏅 Ranking</button><button class="chip" data-rkv="tit" aria-pressed="${RK.v==='tit'}">🏆 Títulos</button><button class="chip" data-rkv="sea" aria-pressed="${RK.v==='sea'}">📅 Año 2026</button></div>`;
   if(RK.v==='tit'){rTitulos();view.insertAdjacentHTML('afterbegin',top2);return}
+  if(RK.v==='sea'){rTemporada();view.insertAdjacentHTML('afterbegin',top2);return}
   const LA=RKD[RK.g]||[],L=RK.all?LA:LA.slice(0,10),top=LA[0]?LA[0][3]:1;
   const podium=[[L[1],2],[L[0],1],[L[2],3]].filter(z=>z[0]).map(([x,k])=>`<div class="pod p${k}">${av(x[1],x[2])}<b>${esc(x[1].split(' ').slice(0,2).join(' '))}</b><small>${x[3].toLocaleString('es-ES')} pts</small><i>${x[0]}</i></div>`).join('');
   view.innerHTML=top2+`<div class="seg" role="group" aria-label="Categoría"><button class="chip" data-rkg="male" aria-pressed="${RK.g==='male'}">Masculino</button><button class="chip" data-rkg="female" aria-pressed="${RK.g==='female'}">Femenino</button></div>
@@ -1118,6 +1162,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.tf){tf=b.dataset.tf;render();return}
   if(b.dataset.tt){TT=b.dataset.tt;render();scrollTo(0,0);return}
   if(b.dataset.rkv){RK.v=b.dataset.rkv;render();return}
+  if(b.id==='shareSea'){shareSea();return}
   if(b.dataset.rkall){RK.all=!RK.all;render();if(!RK.all)scrollTo(0,0);return}
   if(b.dataset.rkg){RK.g=b.dataset.rkg;store.set('bandeja-rkg',RK.g);render();return}
   if(b.dataset.tg){tg=b.dataset.tg;render();return}
