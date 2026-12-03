@@ -826,7 +826,7 @@ function rTemporada(){
   <div class="sumn"><span><em>${nT}</em>torneos</span><span><em>${SEA.matches.toLocaleString('es-ES')}</em>partidos</span><span><em>${SEA.three}</em>a 3 sets</span></div>
   <div class="seg" style="margin:0 0 8px"><button class="chip" data-tg="m" aria-pressed="${tg==='m'}">Masculino</button><button class="chip" data-tg="f" aria-pressed="${tg==='f'}">Femenino</button></div>
   <div class="sumc">`;
-  if(G.titles[0])h+=it('👑','Pareja del año',G.titles[0].p,`${G.titles[0].n} títulos`+(G.titles[1]?` · después: ${G.titles[1].p} (${G.titles[1].n})`:''));
+  if(G.titles[0]){const tie=G.titles.filter(x=>x.n===G.titles[0].n);const nx=G.titles.find(x=>x.n<G.titles[0].n);h+=it('👑',tie.length>1?'Parejas del año (empate)':'Pareja del año',tie.map(x=>x.p).join(' y '),`${G.titles[0].n} títulos${tie.length>1?' cada una':''}`+(nx?` · después: ${nx.p} (${nx.n})`:''))}
   if(G.wins[0])h+=it('💪','Más partidos ganados',titleName(G.wins[0].n),`${G.wins[0].w} victorias y ${G.wins[0].l} derrotas`);
   if(G.streak.n)h+=it('🔥','Racha más larga',G.streak.p,`${G.streak.n} partidos seguidos ganados (hasta ${G.streak.until})`);
   if(G.long.n)h+=it('⏱️','Partido más largo',`${G.long.w} ganan a ${G.long.l}`,`${G.long.n} juegos · ${G.long.sc} · ${G.long.t}, ${tr(G.long.r).toLowerCase()}`);
@@ -845,8 +845,8 @@ async function shareSea(){if(!SEA)return;const e=tg==='m'?'MD':'WD',G=SEA.g[e];
     x.fillStyle='#fff';x.font=F(800,72);x.fillText('Temporada 2026',80,265);
     x.fillStyle='#e6f04a';x.font=F(800,34);x.fillText(`${SEA.tours.length} torneos · ${SEA.matches.toLocaleString('es-ES')} partidos · ${SEA.three} a 3 sets`,80,325);
     let y=375;const box=(lab,big,sm,hi)=>{x.fillStyle=hi?'rgba(230,240,74,.14)':'rgba(255,255,255,.07)';x.beginPath();x.roundRect(60,y,W-120,180,30);x.fill();if(hi){x.strokeStyle='#e6f04a';x.lineWidth=4;x.stroke()}
-      x.fillStyle='#9fbaff';x.font=F(700,30);x.fillText(lab,100,y+52);x.fillStyle='#fff';x.font=F(900,48);x.fillText(big.slice(0,34),100,y+112);x.fillStyle='#c8d4f5';x.font=F(500,30);x.fillText(sm.slice(0,54),100,y+155);y+=200};
-    if(G.titles[0])box('👑 PAREJA DEL AÑO',G.titles[0].p,`${G.titles[0].n} títulos`,true);
+      x.fillStyle='#9fbaff';x.font=F(700,30);x.fillText(lab,100,y+52);x.fillStyle='#fff';x.font=F(900,big.length>30?36:48);x.fillText(big.slice(0,44),100,y+112);x.fillStyle='#c8d4f5';x.font=F(500,30);x.fillText(sm.slice(0,54),100,y+155);y+=200};
+    if(G.titles[0]){const tie=G.titles.filter(z=>z.n===G.titles[0].n);box(tie.length>1?'👑 PAREJAS DEL AÑO (EMPATE)':'👑 PAREJA DEL AÑO',tie.slice(0,2).map(z=>z.p).join(' y '),`${G.titles[0].n} títulos${tie.length>1?' cada una':''}`,true)}
     if(G.wins[0])box('💪 MÁS VICTORIAS',titleName(G.wins[0].n),`${G.wins[0].w} ganados · ${G.wins[0].l} perdidos`);
     if(G.streak.n)box('🔥 RACHA MÁS LARGA',G.streak.p,`${G.streak.n} partidos seguidos ganados`);
     if(G.long.n)box('⏱️ PARTIDO MÁS LARGO',`${G.long.w}`,`${G.long.n} juegos · ${G.long.sc} · ${G.long.t}`);
