@@ -3,8 +3,9 @@
 import { loadSeason, pairKey } from '../lib/season.js';
 import { CALENDAR } from '../lib/calendar.js';
 
-const ORDER = Object.fromEntries(CALENDAR.map((t, i) => [t.slug, i]));
-const NAME = Object.fromEntries(CALENDAR.map(t => [t.slug, t.name]));
+// Siempre al día con el calendario (incluidos los torneos añadidos desde calendar.json).
+const ORDER = new Proxy({}, { get: (_, k) => CALENDAR.findIndex(t => t.slug === k) });
+const NAME = new Proxy({}, { get: (_, k) => (CALENDAR.find(t => t.slug === k) || {}).name });
 
 function line(m, side) {
   const me = side === 0 ? m.sa : m.sb, op = side === 0 ? m.sb : m.sa;

@@ -1,7 +1,7 @@
 // GET /api/results → calendario de la temporada con los campeones de cada torneo terminado,
 // sacados del último día de cada torneo en el marcador oficial. Se guarda 6 h en caché.
 import { fetchDay, parseDay } from '../lib/fip.js';
-import { CALENDAR, today } from '../lib/calendar.js';
+import { CALENDAR, today, loadExtra, TZ } from '../lib/calendar.js';
 
 function finalOf(matches, ev) {
   const m = matches.find(x => x.event === ev && /(^|·\s*)final$/i.test(x.round.trim()) && x.status === 'finished');
@@ -15,6 +15,7 @@ function finalOf(matches, ev) {
 
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  await loadExtra();
   const d = today();
   const ended = CALENDAR.filter(t => t.end < d || (t.end === d));
   const results = await Promise.all(ended.map(async t => {
@@ -26,7 +27,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 's-maxage=21600, stale-while-revalidate=86400');
   res.status(200).end(JSON.stringify({
     updated: new Date().toISOString(),
-    calendar: CALENDAR.map(({ slug, name, cat, city, id, start, end }) => ({ slug, name, cat, city, id, start, end })),
+    calendar: CALENDAR.map(({ slug, name, cat, city, id, start, end, geo, cc }) => ({ slug, name, cat, city, id, start, end, tz: TZ[slug] || '', geo: geo || null, cc: cc || '' })),
     results: Object.fromEntries(results.filter(([, r]) => r && (r.m || r.f)))
   }));
 }

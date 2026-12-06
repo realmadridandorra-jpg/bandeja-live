@@ -2,7 +2,7 @@
 // Mira el marcador oficial, compara con la vez anterior y avisa a quien sigue a esos jugadores:
 // cuando empieza el partido, cuando acaba cada set y cuando termina.
 import { fetchDay, parseDay } from '../lib/fip.js';
-import { resolveCurrent, today } from '../lib/calendar.js';
+import { resolveCurrent, today, TZ } from '../lib/calendar.js';
 import { kv } from '../lib/kv.js';
 import { send, norm, surname } from '../lib/push.js';
 import { record } from '../lib/progress.js';
@@ -42,6 +42,43 @@ function events(m, before, tname) {
   return out;
 }
 
+// Hora de un partido ("10:00 AM", "18:30") en la sede → hora de España.
+const off = (z, d) => { try { const p = new Intl.DateTimeFormat('en-US', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d); const g = k => +p.find(x => x.type === k).value; return (Date.UTC(g('year'), g('month') - 1, g('day'), g('hour') % 24, g('minute')) - Math.floor(d.getTime() / 6e4) * 6e4) / 6e4; } catch { return 0; } };
+function horaES(when, slug) {
+  const m = String(when || '').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+  if (!m) return '';
+  let h = +m[1]; if (m[3]) h = h % 12 + (/pm/i.test(m[3]) ? 12 : 0);
+  const z = TZ[slug] || 'Europe/Madrid', now = new Date();
+  let e = h * 60 + +m[2] + off('Europe/Madrid', now) - off(z, now); e = ((e % 1440) + 1440) % 1440;
+  return `${String(Math.floor(e / 60)).padStart(2, '0')}:${String(e % 60).padStart(2, '0')}`;
+}
+const madrid = () => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()); const g = k => p.find(x => x.type === k).value; return { day: `${g('year')}-${g('month')}-${g('day')}`, h: +g('hour') }; };
+
+// Una vez al día, a partir de las 9:00 en España: "hoy juegan tus favoritos", con la hora de España.
+async function morning(t, matches) {
+  const M = madrid();
+  if (M.h < 9 || M.h >= 22) return 0;
+  const pend = matches.filter(m => m.status !== 'finished' && m.teams.every(x => x.players.length));
+  if (!pend.length) return 0;
+  const ok = await kv('SET', `por3:hoy:${M.day}`, '1', 'NX', 'EX', 172800);
+  if (!ok) return 0;
+  const who = m => m.teams.flatMap(x => x.players.map(pl => norm(surname(pl))));
+  const all = await kv('HGETALL', 'por3:subs') || [];
+  let sent = 0;
+  for (let i = 0; i < all.length; i += 2) {
+    let rec; try { rec = JSON.parse(all[i + 1]); } catch { continue; }
+    const favs = new Set(rec.favs || []);
+    const mine = pend.filter(m => who(m).some(w => favs.has(w)));
+    if (!mine.length) continue;
+    const lines = mine.slice(0, 4).map(m => { const h = m.status === 'live' ? 'en juego' : horaES(m.when, t.slug); return `${h ? h + ' · ' : ''}${pair(m.teams[0])} vs ${pair(m.teams[1])}`; });
+    if (mine.length > 4) lines.push(`y ${mine.length - 4} más`);
+    const r = await send(rec.sub, { title: `⭐ Hoy juegan tus favoritos · ${t.name}`, body: lines.join('\n') + '\n(hora de España)', tag: 'por3-hoy' });
+    if (r === 'ok') sent++;
+    if (r === 'gone') await kv('HDEL', 'por3:subs', all[i]);
+  }
+  return sent;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
@@ -66,7 +103,8 @@ export default async function handler(req, res) {
     // Resultados para la porra: quién ganó cada partido terminado (0 = pareja de arriba, 1 = de abajo).
     const fin = p.matches.flatMap(m => { const w = m.teams.findIndex(x => x.winner); return m.status === 'finished' && w >= 0 ? [m.id, String(w)] : []; });
     if (fin.length) await kv('HSET', 'por3:res', ...fin);
-    let sent = 0, gone = 0;
+    let sent = 0, gone = 0, hoy = 0;
+    try { hoy = await morning(t, p.matches); } catch { }
     if (evs.length) {
       const all = await kv('HGETALL', 'por3:subs') || [];
       for (let i = 0; i < all.length; i += 2) {
@@ -80,7 +118,7 @@ export default async function handler(req, res) {
         }
       }
     }
-    res.status(200).end(JSON.stringify({ tournament: t.slug, matches: p.matches.length, first: !prev, events: evs.length, sent, gone }));
+    res.status(200).end(JSON.stringify({ tournament: t.slug, matches: p.matches.length, first: !prev, events: evs.length, sent, gone, hoy }));
   } catch (e) {
     res.status(500).end(JSON.stringify({ error: String(e.message || e) }));
   }

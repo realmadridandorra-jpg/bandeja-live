@@ -3,12 +3,13 @@
 // /api/player?t=<slug>  → todos los partidos del cuadro final de un torneo (para el resumen).
 // /api/player?season=1  → resumen de toda la temporada (campeones, títulos, victorias, rachas, récords).
 import { loadSeason } from '../lib/season.js';
-import { CALENDAR } from '../lib/calendar.js';
+import { CALENDAR, loadExtra as loadSeasonCal } from '../lib/calendar.js';
 import { norm } from '../lib/push.js';
 import { kv } from '../lib/kv.js';
 
-const ORDER = Object.fromEntries(CALENDAR.map((t, i) => [t.slug, i]));
-const NAME = Object.fromEntries(CALENDAR.map(t => [t.slug, t.name]));
+// Siempre al día con el calendario (incluidos los torneos añadidos desde calendar.json).
+const ORDER = new Proxy({}, { get: (_, k) => CALENDAR.findIndex(t => t.slug === k) });
+const NAME = new Proxy({}, { get: (_, k) => (CALENDAR.find(t => t.slug === k) || {}).name });
 // "A. Coello" o "Arturo Coello" → "a|coello"
 export const pkey = n => { const t = String(n || '').trim().split(/\s+/); if (t.length < 2) return norm(t[0] || ''); return norm(t[0][0]) + '|' + norm(t[1]); };
 
@@ -16,6 +17,7 @@ export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   try {
     const q = new URL(req.url, 'http://x').searchParams;
+    await loadSeasonCal();
     const ts = String(q.get('t') || '');
     if (ts) {
       if (!NAME[ts]) return res.status(400).end('{"error":"torneo desconocido"}');
@@ -23,7 +25,7 @@ export default async function handler(req, res) {
       res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=900');
       return res.status(200).end(JSON.stringify({ t: ts, name: NAME[ts], list: raw ? JSON.parse(raw) : [] }));
     }
-    if (q.get('season')) return res.status(200).end(JSON.stringify(await seasonSummary(res)));
+    if (q.get('season')) return res.status(200).end(JSON.stringify(await seasonSummary(res, String(q.get('season')))));
     const k = String(q.get('k') || '').toLowerCase();
     if (!k.includes('|')) return res.status(400).end('{"error":"falta el jugador"}');
     const all = await loadSeason();
@@ -64,8 +66,10 @@ export default async function handler(req, res) {
 
 const surn = p => { const w = String(p || '').split(/\s+/).filter(x => !/\.$/.test(x)); return /^(di|de|del|la|da|van|von)$/i.test(w[0] || '') && w[1] ? w[0] + ' ' + w[1] : (w[0] || String(p || '')); };
 const pairName = ps => ps.map(surn).join(' / ');
-async function seasonSummary(res) {
-  const all = (await loadSeason()).filter(m => m.w != null);
+async function seasonSummary(res, Y) {
+  const yr = /^\d{4}$/.test(Y) ? Y : null;
+  const inY = slug => !yr || ((CALENDAR.find(t => t.slug === slug) || {}).start || '').slice(0, 4) === yr;
+  const all = (await loadSeason()).filter(m => m.w != null && inY(m.t));
   all.sort((x, y) => (ORDER[x.t] - ORDER[y.t]) || (x.d - y.d));
   const out = { matches: all.length, three: 0, tb: 0, tours: [], g: {} };
   const byT = {};
@@ -89,6 +93,7 @@ async function seasonSummary(res) {
       (byT[m.t] = byT[m.t] || {})[m.e] = { w: pairName(W), l: pairName(L), sc };
     }
   }
+  out.year = yr;
   out.tours = CALENDAR.filter(t => byT[t.slug]).map(t => ({ slug: t.slug, name: t.name, cat: t.cat, end: t.end, MD: byT[t.slug].MD || null, WD: byT[t.slug].WD || null }));
   for (const e of ['MD', 'WD']) {
     const G = out.g[e];
