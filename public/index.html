@@ -619,7 +619,7 @@ function rDirecto(){
   const favs=ms.filter(matchFav);
   const days=(LIVE&&LIVE.days)||[];
   let h='';
-  if(T&&LIVE.source!=='demo')h+=`<article class="card hero">${T.phase==='live'?'<span class="live">En juego</span>':T.phase==='upcoming'?'<span>Próximo torneo</span>':'<span>Último torneo</span>'}<h2>${esc(T.name)}${T.city?' · '+esc(T.city):''}</h2><div class="meta">${T.cat?`<span class="tag ${esc(T.cat)}">${esc(T.cat)}</span>`:''}${T.start?`<span>${rng(T.start,T.end)}</span>`:''}</div>${T.phase==='upcoming'&&T.start?cdown(T)+(T.cat==='Finals'?FINN.replace('${FQ}',finqHTML()):''):''}${T.phase==='finished'&&CAL.find(c=>c.id===T.id)?`<button class="btn ghost sm" data-sum="${CAL.find(c=>c.id===T.id).slug}" style="margin-top:8px">📋 Resumen del torneo</button>`:''}</article>`;
+  if(T&&LIVE.source!=='demo')h+=`<article class="card hero">${T.phase==='live'?'<span class="live">En juego</span>':T.phase==='upcoming'?'<span>Próximo torneo</span>':'<span>Último torneo</span>'}<h2>${esc(T.name)}${T.city?' · '+esc(T.city):''}</h2><div class="meta">${T.cat?`<span class="tag ${esc(T.cat)}">${esc(T.cat)}</span>`:''}${T.start?`<span>${rng(T.start,T.end)}</span>`:''}</div>${T.phase==='upcoming'&&T.start?cdown(T)+(T.cat==='Finals'?FINN.replace('${FQ}',finqHTML()):''):''}${T.phase==='finished'&&!CAL.some(c=>c.start>TODAY)?`<p class="fnote">🏁 La temporada ha terminado. En cuanto se publique el calendario del año que viene, la app lo añadirá sola.</p>`:''}${T.phase==='finished'&&CAL.find(c=>c.id===T.id)?`<button class="btn ghost sm" data-sum="${CAL.find(c=>c.id===T.id).slug}" style="margin-top:8px">📋 Resumen del torneo</button>`:''}</article>`;
   if(days.length)h+=`<div class="seg" role="group" aria-label="Días del torneo">${days.map(d=>{const[m,dd]=d.label.split(' ');return`<button class="chip" data-day="${d.n}" aria-pressed="${(DAY?Number(DAY)===d.n:d.active)}">${EN_W[d.week]||d.week}<small>${dd} ${EN_M[m]||''}</small></button>`}).join('')}</div>`;
   h+=`<div class="row-l"><span>${LIVE&&LIVE.source==='demo'?'<strong>Modo demostración</strong> · ':''}${T&&T.dayLabel?(DAY?'':'Hoy, ')+esc(dayEs(T.dayLabel))+' · ':''}${ago()}</span><span style="display:flex;gap:6px"><button class="btn ghost sm" id="tvb" aria-label="Pantalla grande" title="Pantalla grande">📺</button><button class="btn ghost sm" id="refresh">Actualizar</button></span></div>`;
   if(LIVE&&ms.length)h+=favStrip(ms);
@@ -797,7 +797,7 @@ function rTorneos(){
     h+=`<div class="seg" role="group" aria-label="Categoría">${F.map(([k,t])=>`<button class="chip sm" data-tf="${k}" aria-pressed="${tf===k}">${t}</button>`).join('')}</div>`+
       (past.length?`<section class="card" style="padding:2px 14px">${past.map(pastRow).join('')}</section>`:'<p class="note">Nada con este filtro.</p>');
   }
-  view.innerHTML=h+`<p class="note">Qatar Airways Premier Padel Tour 2026. El mapa y los campeones se actualizan solos.</p>`;
+  view.innerHTML=h+`<p class="note">Qatar Airways Premier Padel Tour ${seaY()}. El mapa y los campeones se actualizan solos.</p>`;
 }
 
 /* ---------- títulos ---------- */
@@ -815,14 +815,15 @@ function rTitulos(){
 
 /* ---------- resumen de la temporada ---------- */
 let SEA=null,SEAE='',SEAL=false;
-async function loadSea(){if(SEAL)return;SEAL=true;try{const r=await fetch('/api/player?season=1');if(!r.ok)throw 0;SEA=await r.json();SEAE=''}catch(e){SEAE='No se pudo cargar el resumen de la temporada.'}SEAL=false;if(tab==='ranking'&&RK.v==='sea')render()}
+const seaY=()=>{const ys=CAL.filter(c=>c.start<=TODAY).map(c=>c.start.slice(0,4));return ys.length?ys.sort().pop():TODAY.slice(0,4)};
+async function loadSea(){if(SEAL)return;SEAL=true;try{const r=await fetch('/api/player?season='+seaY());if(!r.ok)throw 0;SEA=await r.json();SEAE=''}catch(e){SEAE='No se pudo cargar el resumen de la temporada.'}SEAL=false;if(tab==='ranking'&&RK.v==='sea')render()}
 function seaPorra(){if(!PG||!PD)return null;const t=porraSeason().tot;return t.length&&t[0].p>0?t:null}
 function rTemporada(){
   if(!SEA){view.innerHTML=`<div class="card empty">${SEAE?esc(SEAE):'Preparando el resumen de la temporada…'}</div>`;if(!SEAE)loadSea();return}
   if(PG&&!PD)porraLoad(true);
-  const e=tg==='m'?'MD':'WD',G=SEA.g[e],nT=SEA.tours.length,fin=CAL.find(c=>c.cat==='Finals'),acabada=fin&&TODAY>fin.end;
+  const e=tg==='m'?'MD':'WD',G=SEA.g[e],nT=SEA.tours.length,fin=CAL.filter(c=>c.cat==='Finals'&&c.start.slice(0,4)===seaY()).pop(),acabada=fin&&TODAY>fin.end;
   const it=(ic,lab,big,sm)=>`<div><small>${ic} ${lab}</small><b>${esc(big)}</b>${sm?`<small>${esc(sm)}</small>`:''}</div>`;
-  let h=`<section class="card"><h2 style="font-size:26px;margin:0">Temporada 2026</h2><p class="meta" style="margin:2px 0 10px">${acabada?'Temporada terminada':'En juego · se completa con el Finals'}</p>
+  let h=`<section class="card"><h2 style="font-size:26px;margin:0">Temporada ${seaY()}</h2><p class="meta" style="margin:2px 0 10px">${acabada?'Temporada terminada':'En juego · se completa con el Finals'}</p>
   <div class="sumn"><span><em>${nT}</em>torneos</span><span><em>${SEA.matches.toLocaleString('es-ES')}</em>partidos</span><span><em>${SEA.three}</em>a 3 sets</span></div>
   <div class="seg" style="margin:0 0 8px"><button class="chip" data-tg="m" aria-pressed="${tg==='m'}">Masculino</button><button class="chip" data-tg="f" aria-pressed="${tg==='f'}">Femenino</button></div>
   <div class="sumc">`;
@@ -842,7 +843,7 @@ async function shareSea(){if(!SEA)return;const e=tg==='m'?'MD':'WD',G=SEA.g[e];
     const F=(w,z)=>`${w} ${z}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
     x.fillStyle='#fff';x.font=F(900,60);x.fillText('POR',80,140);const pw=x.measureText('POR').width;x.fillStyle='#e6f04a';x.fillText('3',92+pw,140);
     x.fillStyle='#c8d4f5';x.font=F(600,30);x.fillText(e==='MD'?'CUADRO MASCULINO':'CUADRO FEMENINO',140+pw,138);
-    x.fillStyle='#fff';x.font=F(800,72);x.fillText('Temporada 2026',80,265);
+    x.fillStyle='#fff';x.font=F(800,72);x.fillText('Temporada '+seaY(),80,265);
     x.fillStyle='#e6f04a';x.font=F(800,34);x.fillText(`${SEA.tours.length} torneos · ${SEA.matches.toLocaleString('es-ES')} partidos · ${SEA.three} a 3 sets`,80,325);
     let y=375;const box=(lab,big,sm,hi)=>{x.fillStyle=hi?'rgba(230,240,74,.14)':'rgba(255,255,255,.07)';x.beginPath();x.roundRect(60,y,W-120,180,30);x.fill();if(hi){x.strokeStyle='#e6f04a';x.lineWidth=4;x.stroke()}
       x.fillStyle='#9fbaff';x.font=F(700,30);x.fillText(lab,100,y+52);x.fillStyle='#fff';x.font=F(900,big.length>30?36:48);x.fillText(big.slice(0,44),100,y+112);x.fillStyle='#c8d4f5';x.font=F(500,30);x.fillText(sm.slice(0,54),100,y+155);y+=200};
@@ -933,7 +934,7 @@ let RK={g:store.get('bandeja-rkg','male'),v:'fip',data:null,err:''};
 async function loadRanking(){try{const d=await (await fetch('/api/ranking')).json();if(d.error)RK.err=d.error;else RK.data=d}catch(e){RK.err='No se pudo cargar el ranking.'}if(tab==='ranking')render()}
 let RKD={"date":"23/11/2026","male":[[1,"Arturo Coello","ESP",20211,0],[1,"Agustin Tapia","ARG",20211,0],[3,"Alejandro Galan","ESP",14033,0],[3,"Federico Chingotto","ARG",14033,0],[5,"Juan Lebron","ESP",8560,0],[6,"Leandro Augsburger","ARG",8483,0],[7,"Franco Stupaczuk","ARG",6180,0],[8,"Jon Sanz","ESP",5243,1],[9,"Francisco Navarro","ESP",5241,-1],[10,"Martin Di Nenno","ARG",4813,0],[11,"Miguel Yanguas","ESP",4796,0],[12,"Francisco Guerrero","ESP",4391,0],[13,"Jeronimo Gonzalez","ESP",3813,0],[14,"Juan Tello","ARG",3803,0],[15,"Jorge Nieto","ESP",3691,0],[16,"Maximiliano Arce Simo","ARG",3600,1],[17,"Gonzalo Alfonso","ARG",3598,-1],[18,"Javier Leal","ESP",3488,0],[19,"Valentino Gabriel Libaak","ARG",3358,1],[20,"Lucas Campagnolo","BRA",3346,-1],[21,"Eduardo Alonso","ESP",3328,0],[22,"Lucas Bergamini","BRA",3101,1],[23,"Aimar Goñi Lacabe","ESP",2920,1],[24,"Jairo Bautista","ESP",2891,-2],[25,"Javier Garrido","ESP",2683,0],[26,"Javier Garcia","ESP",2448,0],[27,"Juanlu Esbri","ESP",2380,0],[28,"Inigo Jofre","UAE",2368,0],[29,"Carlos Daniel Gutierrez","ARG",2253,0],[30,"Jose Jimenez Casas","ESP",2158,0]],"female":[[1,"Gemma Triay Pons","ESP",15831,0],[1,"Delfina Brea Senesi","ARG",15831,0],[3,"Beatriz Gonzalez Fernandez","ESP",13926,0],[4,"Ariana Sanchez Fallada","ESP",12333,0],[5,"Claudia Fernandez Sanchez","ESP",12306,0],[6,"Andrea Ustero Prieto","ESP",12096,0],[7,"Paula Josemaria Martin","ESP",11223,0],[8,"Martina Calvo Santamaria","ESP",8636,0],[9,"Claudia Jensen","ARG",5548,1],[10,"Sofia Araujo","POR",5423,-1],[11,"Marta Ortega Gallego","ESP",4693,0],[12,"Tamara Icardo Alcorisa","ESP",4618,0],[13,"Alejandra Alonso De Villa","ESP",3966,0],[14,"Marina Guinart España","ESP",3936,0],[15,"Veronica Virseda","ESP",3296,0],[16,"Aranzazu Osoro Ulrich","ARG",3273,1],[17,"Alejandra Salazar Bengoechea","ESP",3266,-1],[18,"Beatriz Caldera Sanchez","ESP",3233,0],[19,"Carmen Goenaga Garcia","ESP",3083,0],[20,"Raquel Eugenio Barrera","ESP",2918,0],[21,"Nuria Rodriguez","ESP",2836,1],[22,"Giulia Dal Pozzo","ITA",2820,1],[23,"Victoria Iglesias Segador","ESP",2696,-2],[24,"Lorena Rufo Ortiz","ESP",2583,1],[25,"Martina Fassio Goyeneche","ARG",2498,-1],[26,"Jimena Velasco Postiguillo","ESP",2383,1],[27,"Patricia Llaguno Zielinski","ESP",2368,-1],[28,"Jessica Castello Lopez","ESP",2213,3],[29,"Lucia Sainz Pelegri","ESP",2188,-1],[30,"Marta Barrera De La Fuente","ESP",2146,-1]]};
 function rRanking(){
-  const top2=`<div class="seg sm1" role="tablist" aria-label="Ranking"><button class="chip" data-rkv="fip" aria-pressed="${RK.v==='fip'}">🏅 Ranking</button><button class="chip" data-rkv="tit" aria-pressed="${RK.v==='tit'}">🏆 Títulos</button><button class="chip" data-rkv="sea" aria-pressed="${RK.v==='sea'}">📅 Año 2026</button></div>`;
+  const top2=`<div class="seg sm1" role="tablist" aria-label="Ranking"><button class="chip" data-rkv="fip" aria-pressed="${RK.v==='fip'}">🏅 Ranking</button><button class="chip" data-rkv="tit" aria-pressed="${RK.v==='tit'}">🏆 Títulos</button><button class="chip" data-rkv="sea" aria-pressed="${RK.v==='sea'}">📅 Año ${seaY()}</button></div>`;
   if(RK.v==='tit'){rTitulos();view.insertAdjacentHTML('afterbegin',top2);return}
   if(RK.v==='sea'){rTemporada();view.insertAdjacentHTML('afterbegin',top2);return}
   const LA=RKD[RK.g]||[],L=RK.all?LA:LA.slice(0,10),top=LA[0]?LA[0][3]:1;
@@ -1187,7 +1188,7 @@ if(pq&&!PG)tab='porra';
 render();startPoll();
 fetch('/ranking.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.male&&d.male.length&&d.female&&d.female.length){RKD=d;if(tab==='ranking')render()}}).catch(()=>{});
 if(store.get('bandeja-notify',false)&&canNotify()&&Notification.permission==='granted')setTimeout(()=>pushSub(false),2500);
-fetch('/api/results').then(r=>r.json()).then(d=>{if(d.calendar&&d.calendar.length)CAL=d.calendar;mergeResults(d.results);if(tab==='torneos'||tab==='titulos'||tab==='ranking')render()}).catch(()=>{});
+fetch('/api/results').then(r=>r.json()).then(d=>{if(d.calendar&&d.calendar.length){CAL=d.calendar;for(const c of CAL){if(c.tz&&!TZ[c.slug])TZ[c.slug]=c.tz;if(c.geo&&!GEO[c.slug])GEO[c.slug]=c.geo;if(c.cc&&!TCC[c.slug])TCC[c.slug]=String(c.cc).toLowerCase()}SEA=null}mergeResults(d.results);if(tab==='torneos'||tab==='titulos'||tab==='ranking')render()}).catch(()=>{});
 }
 </script>
 </body>

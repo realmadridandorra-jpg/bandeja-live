@@ -1,0 +1,5 @@
+{
+  "nota": "Torneos que se añaden solos a la app (por ejemplo, la temporada 2027). Cada torneo: slug único (p. ej. riyadh-2027), name, cat (P1/P2/Major/Finals), city, id del marcador oficial (FIP-2027-...), start, end (AAAA-MM-DD), days, tz (zona horaria), geo [lat, lng] y cc (código de país de 2 letras).",
+  "updated": "2026-12-06",
+  "tournaments": []
+}
