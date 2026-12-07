@@ -3,8 +3,10 @@
 //  POST {action:'create', name}              → crea la porra { code, uid }
 //  POST {action:'join', code, name}          → se une { uid }
 //  POST {action:'pick', code, uid, mid, pick, meta} → guarda la elección (0 = pareja de arriba, 1 = de abajo)
+//       mid 'champ:<torneo>:MD|WD' → apuesta al campeón (pick = posición de la pareja en el cuadro); se cierra al empezar el torneo
 import crypto from 'node:crypto';
 import { kv } from '../lib/kv.js';
+import { CALENDAR, today, loadExtra } from '../lib/calendar.js';
 
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const rnd = n => Array.from(crypto.randomBytes(n), b => ABC[b % ABC.length]).join('');
@@ -63,14 +65,22 @@ export default async function handler(req, res) {
     if (b.action === 'pick') {
       const code = cleanCode(b.code), uid = String(b.uid || '').slice(0, 12), mid = String(b.mid || '').slice(0, 40);
       const pick = Number(b.pick);
-      if (!mid || ![0, 1].includes(pick)) return out(res, 400, { error: 'Elección no válida' });
+      const champ = /^champ:[a-z0-9-]{2,30}:(MD|WD)$/.test(mid);
+      if (!mid || (champ ? !(Number.isInteger(pick) && pick >= 0 && pick < 16) : ![0, 1].includes(pick))) return out(res, 400, { error: 'Elección no válida' });
+      if (champ) {
+        await loadExtra();
+        const t = CALENDAR.find(x => x.slug === mid.split(':')[1]);
+        if (!t) return out(res, 400, { error: 'Torneo desconocido' });
+        if (today() >= t.start) return out(res, 409, { error: 'El torneo ya ha empezado: la apuesta al campeón está cerrada' });
+      }
       if (!(await kv('HEXISTS', K(code).m, uid))) return out(res, 403, { error: 'No estás en esta porra' });
       if ((await kv('HGET', 'por3:res', mid)) != null) return out(res, 409, { error: 'Ese partido ya ha terminado' });
       const st = await kv('GET', 'por3:mstate');
       if (st) { try { const s = JSON.parse(st)[mid]; if (s && s.s !== 'upcoming') return out(res, 409, { error: 'Ese partido ya ha empezado' }); } catch { } }
       await kv('HSET', K(code).p, `${mid}|${uid}`, String(pick));
       const m = b.meta || {};
-      const meta = { a: String(m.a || '').slice(0, 60), b: String(m.b || '').slice(0, 60), r: String(m.r || '').slice(0, 60), w: String(m.w || '').slice(0, 30), t: String(m.t || '').replace(/[^a-z0-9-]/g, '').slice(0, 20), d: Date.now() };
+      const meta = { a: String(m.a || '').slice(0, 60), b: String(m.b || '').slice(0, 60), r: String(m.r || '').slice(0, 60), w: String(m.w || '').slice(0, 30), t: String(m.t || '').replace(/[^a-z0-9-]/g, '').slice(0, 30), d: Date.now() };
+      if (champ && Array.isArray(m.l) && Array.isArray(m.k)) { meta.l = m.l.slice(0, 16).map(x => String(x).slice(0, 60)); meta.k = m.k.slice(0, 16).map(x => String(x).slice(0, 60)); }
       await kv('HSETNX', K(code).x, mid, JSON.stringify(meta));
       return out(res, 200, { ok: true });
     }
