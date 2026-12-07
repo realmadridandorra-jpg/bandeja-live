@@ -274,6 +274,9 @@ select{background:#fff}
 @media(prefers-reduced-motion:reduce){.live::before,.pt.flash{animation:none}.toast{transition:none}}
 
 /* ---- menos scroll ---- */
+.odds{display:grid;gap:6px}.od{display:grid;grid-template-columns:minmax(0,1fr) 34% 42px;gap:8px;align-items:center;font-size:13.5px}.odn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.odb{height:6px;border-radius:3px;background:rgba(128,140,170,.25);overflow:hidden}.odb i{display:block;height:100%;background:var(--acc,var(--court))}.od b{text-align:right;font-variant-numeric:tabular-nums}
+.odd2{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:700px){.odd2{grid-template-columns:1fr 1fr}}
+.chg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pk.ch{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:8px 10px}.pk.ch small{opacity:.7;font-weight:600;margin-left:6px}.pk.ch i{position:static;margin-left:6px}
 .fqd{margin-top:8px}.fqd summary{cursor:pointer;font-weight:700;font-size:14px}.fq{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.fq b{display:block;margin-bottom:4px;font-size:13px}.fq span{display:block;font-size:13px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pbar{display:grid;grid-template-columns:auto 1fr auto;gap:7px;align-items:center;font:700 12px Barlow,sans-serif;margin-top:7px;color:var(--mute)}.pbar>div{height:6px;border-radius:3px;background:var(--ball);overflow:hidden}.pbar i{display:block;height:100%;background:var(--court)}.pbar .pa{color:var(--court)}.pbar small{grid-column:1/-1;font-weight:500;font-size:11px;margin-top:-3px}
 .tv{position:fixed;inset:0;z-index:8;display:none;background:radial-gradient(circle at 80% 0,#1f3fa8 0,#071233 55%,#040a1f 100%);overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 18px 24px}.tv.on{display:block}
@@ -652,6 +655,7 @@ function rDirecto(){
   if(days.length)h+=`<div class="seg" role="group" aria-label="Días del torneo">${days.map(d=>{const[m,dd]=d.label.split(' ');return`<button class="chip" data-day="${d.n}" aria-pressed="${(DAY?Number(DAY)===d.n:d.active)}">${EN_W[d.week]||d.week}<small>${dd} ${EN_M[m]||''}</small></button>`}).join('')}</div>`;
   h+=`<div class="row-l"><span>${LIVE&&LIVE.source==='demo'?'<strong>Modo demostración</strong> · ':''}${T&&T.dayLabel?(DAY?'':'Hoy, ')+esc(dayEs(T.dayLabel))+' · ':''}${ago()}</span><span style="display:flex;gap:6px"><button class="btn ghost sm" id="tvb" aria-label="Pantalla grande" title="Pantalla grande">📺</button><button class="btn ghost sm" id="refresh">Actualizar</button></span></div>`;
   if(LIVE&&ms.length)h+=favStrip(ms);
+  {const ft=T&&T.cat==='Finals'&&T.phase!=='finished'&&CAL.find(c=>c.id===T.id);if(ft)h+=oddsCard(ft,1)}
   if(LERR)h+=`<div class="card empty">${esc(LERR)}</div>`;
   else if(!LIVE)h+=`<div class="card empty">Cargando el marcador…</div>`;
   else if(!ms.length)h+=`<div class="card empty">${esc(LIVE.message||'No hay partidos.')}</div>`;
@@ -784,7 +788,7 @@ function rCuadro(){
   else{
     const rounds=DRAW.data.draw[DRAW.g]||[];
     if(!rounds.length)h+=t.cat==='Finals'?`<div class="card"><p style="margin:0 0 6px"><b>El sorteo aún no se ha publicado.</b> ${faltan(t)>0?`Empieza en ${faltan(t)} días.`:''} En cuanto se sortee, aquí verás los cuartos, las semis y la final.</p>${finqHTML()}</div>`:'<div class="card empty">El cuadro principal aún no ha empezado.</div>';
-    else h+=bracket(rounds)+(PFS[t.slug]?`<p style="text-align:center;margin:12px 0 0"><a class="btn ghost sm pfl" href="https://www.padelfip.com/es/eventos/${PFS[t.slug]}/?tab=Cuadros" target="_blank" rel="noopener">Ver el cuadro oficial completo en padelfip ↗</a></p>`:'')+`<p class="note">Cuadro principal de ${esc(t.name)}. Las parejas que entran directamente en una ronda aparecen cuando su partido entra en el orden de juego. Desliza hacia los lados para avanzar de ronda y toca un partido para ver sus estadísticas.</p>`;
+    else h+=(t.cat==='Finals'?oddsCard(t):'')+bracket(rounds)+(PFS[t.slug]?`<p style="text-align:center;margin:12px 0 0"><a class="btn ghost sm pfl" href="https://www.padelfip.com/es/eventos/${PFS[t.slug]}/?tab=Cuadros" target="_blank" rel="noopener">Ver el cuadro oficial completo en padelfip ↗</a></p>`:'')+`<p class="note">Cuadro principal de ${esc(t.name)}. Las parejas que entran directamente en una ronda aparecen cuando su partido entra en el orden de juego. Desliza hacia los lados para avanzar de ronda y toca un partido para ver sus estadísticas.</p>`;
   }
   view.innerHTML=h;
 }
@@ -805,7 +809,7 @@ function card(t){
   </div></article>`;
 }
 const FINQ={MD:[['Agustín Tapia','ARG'],['Arturo Coello','ESP'],['Ale Galán','ESP'],['Fede Chingotto','ARG'],['Juan Lebrón','ESP'],['Leo Augsburger','ARG'],['Franco Stupaczuk','ARG'],['Jon Sanz','ESP'],['Mike Yanguas','ESP'],['Paquito Navarro','ESP'],['Martín Di Nenno','ARG'],['Fran Guerrero','ESP'],['Gonza Alfonso','ARG'],['Tino Libaak','ARG'],['Juan Tello','ARG'],['Maxi Arce','ARG']],
- WD:[['Delfi Brea','ARG'],['Gemma Triay','ESP'],['Ari Sánchez','ESP'],['Andrea Ustero','ESP'],['Paula Josemaría','ESP'],['Bea González','ESP'],['Claudia Fernández','ESP'],['Martina Calvo','ESP'],['Sofía Araújo','POR'],['Claudia Jensen','ESP'],['Marta Ortega','ESP'],['Tamara Icardo','ESP'],['Marina Guinart','ESP'],['Alejandra Alonso','ESP'],['Alejandra Salazar','ESP'],['Vero Virseda','ESP']]};
+ WD:[['Aranzazu Osoro','ESP'],['Gemma Triay','ESP'],['Ari Sánchez','ESP'],['Andrea Ustero','ESP'],['Paula Josemaría','ESP'],['Bea González','ESP'],['Claudia Fernández','ESP'],['Martina Calvo','ESP'],['Sofía Araújo','POR'],['Claudia Jensen','ESP'],['Marta Ortega','ESP'],['Tamara Icardo','ESP'],['Marina Guinart','ESP'],['Alejandra Alonso','ESP'],['Alejandra Salazar','ESP'],['Vero Virseda','ESP']]};
 const finqHTML=()=>`<div class="fq">${[['MD','👨 Masculino'],['WD','👩 Femenino']].map(([g,l])=>`<div><b>${l}</b>${FINQ[g].map(([n,c])=>`<span>${flagE(c)} ${esc(n)}</span>`).join('')}</div>`).join('')}</div>`;
 const FINN='<p class="fnote">Juegan los 16 mejores jugadores y las 16 mejores jugadoras del año (8 parejas por cuadro): cuartos, semis y final. El cuadro saldrá en la pestaña Cuadro en cuanto se sortee.</p><details class="fqd"><summary>Ver los 32 clasificados</summary>'+'${FQ}'+'</details>';
 function nextRow(t){const a=d0(t.start),n=faltan(t);
@@ -1041,7 +1045,7 @@ const curSlugP=()=>{const id=LIVE&&LIVE.tournament&&LIVE.tournament.id;const c=C
 function tourOf(mid){const x=(PD&&PD.meta[mid])||{};if(x.t)return x.t;if(!x.d)return'';const d=new Date(x.d).toLocaleDateString('sv');
   const c=CAL.find(t=>{const a=new Date(d0(t.start)-864e5).toLocaleDateString('sv'),b=new Date(+d0(t.end)+2*864e5).toLocaleDateString('sv');return a<=d&&d<=b});return c?c.slug:''}
 function porraBy(filter){const S={};for(const u of Object.keys(PD.members))S[u]={u,n:PD.members[u],p:0,t:0,w:0};
-  for(const [mid,pk] of Object.entries(PD.picks)){if(filter&&!filter(mid))continue;const w=PD.results[mid];if(w==null)continue;for(const [u,v] of Object.entries(pk)){if(!S[u])continue;S[u].t++;if(v===w)S[u].p++}}
+  for(const [mid,pk] of Object.entries(PD.picks)){if(filter&&!filter(mid))continue;const w=PD.results[mid];if(w==null)continue;for(const [u,v] of Object.entries(pk)){if(!S[u])continue;S[u].t++;if(v===w)S[u].p+=champPts(mid)}}
   return Object.values(S).sort((a,b)=>b.p-a.p||a.t-b.t||a.n.localeCompare(b.n))}
 function porraSeason(){const T=new Map();for(const mid of Object.keys(PD.picks)){const t=tourOf(mid);if(!t)continue;if(!T.has(t))T.set(t,[]);T.get(t).push(mid)}
   const rows=CAL.filter(c=>T.has(c.slug)).map(c=>{const set=new Set(T.get(c.slug));const sc=porraBy(mid=>set.has(mid));const done=sc.some(x=>x.t>0);const top=done?sc[0].p:0;
@@ -1049,12 +1053,55 @@ function porraSeason(){const T=new Map();for(const mid of Object.keys(PD.picks))
   const tot=porraBy(null);for(const r of rows)if(!r.live)for(const w of r.win){const x=tot.find(y=>y.u===w.u);if(x)x.w++}
   return{rows,tot}}
 const pq=new URLSearchParams(location.search).get('porra');
+/* ---------- Finals: quién ganará + apuesta al campeón ---------- */
+const pkKey=t=>t.players.map(p=>norm(surname(p))).sort().join('+');
+const pName=t=>t.players.map(dispSur).join(' / ');
+const FDR={};
+async function loadFDR(id){const c=FDR[id];if(c&&(c.loading||Date.now()-c.at<120000))return;FDR[id]={at:Date.now(),loading:1,d:c&&c.d};
+  try{const r=await fetch('/api/draw?id='+encodeURIComponent(id));FDR[id]={at:Date.now(),d:await r.json()}}catch(e){FDR[id]={at:Date.now(),d:c&&c.d}}
+  if(['porra','cuadro','directo'].includes(tab))render()}
+const fdr=id=>{const c=FDR[id];if(!c||Date.now()-c.at>=120000)loadFDR(id);return c&&c.d&&c.d.draw?c.d.draw:null};
+function champOdds(rounds){
+  if(!rounds||!rounds.length)return null;const R0=rounds[0].matches;
+  if(!R0.length||R0.length>8||!R0.every(m=>m.teams.length===2&&m.teams.every(t=>t.players.length)))return null;
+  const beat=(a,b)=>{const x=Math.pow(pairPts(a),1.3),y=Math.pow(pairPts(b),1.3);return x/(x+y)};
+  const wins=new Set(),elim=new Set();
+  rounds.forEach((r,ri)=>r.matches.forEach(m=>{if(m.status!=='finished')return;const w=m.teams.findIndex(t=>t.winner);if(w<0)return;wins.add(pkKey(m.teams[w])+'@'+ri);elim.add(pkKey(m.teams[1-w]))}));
+  let level=R0.map(m=>m.teams.map(t=>[{t,p:1}])),ri=0;
+  for(;;){
+    const W=level.map(([s0,s1])=>{const all=[...s0.map(a=>({a,o:s1})),...s1.map(a=>({a,o:s0}))];
+      const f=all.find(({a})=>wins.has(pkKey(a.t)+'@'+ri));if(f)return[{t:f.a.t,p:1}];
+      return all.map(({a,o})=>({t:a.t,p:elim.has(pkKey(a.t))?0:a.p*(o.length?o.reduce((s,b)=>s+b.p*beat(a.t,b.t),0):1)}))});
+    if(W.length===1){const tot=W[0].reduce((s,x)=>s+x.p,0)||1;return W[0].map(x=>({t:x.t,k:pkKey(x.t),n:pName(x.t),p:x.p/tot})).sort((a,b)=>b.p-a.p)}
+    level=[];for(let i=0;i<W.length;i+=2)level.push([W[i],W[i+1]||[]]);ri++}}
+function oddsHTML(rounds,lim){const O=champOdds(rounds);if(!O)return'';const L=lim?O.slice(0,lim):O;
+  return`<div class="odds">${L.map((x,i)=>`<div class="od"><span class="odn">${i===0&&x.p>0?'👑 ':''}${esc(x.n)}</span><span class="odb"><i style="width:${Math.max(1.5,x.p*100)}%"></i></span><b>${x.p<.005?(x.p===0?'—':'<1%'):Math.round(x.p*100)+'%'}</b></div>`).join('')}</div>`}
+function oddsCard(t,both){const D=fdr(t.id);if(!D)return'';
+  if(both){const m=oddsHTML(D.MD,3),f=oddsHTML(D.WD,3);if(!m&&!f)return'';
+    return`<section class="card"><h3 style="margin:0 0 6px">🔮 Favoritos al título</h3><div class="odd2"><div><small class="meta">Masculino</small>${m}</div><div><small class="meta">Femenino</small>${f}</div></div><p class="meta" style="margin:6px 0 0">Según el ranking y los cruces del cuadro. Más en la pestaña Cuadro.</p></section>`}
+  const o=oddsHTML(D[DRAW.g]);if(!o)return'';
+  return`<section class="card"><h3 style="margin:0 0 6px">🔮 ¿Quién ganará el ${esc(t.name)}?</h3>${o}<p class="meta" style="margin:6px 0 0">Probabilidad de ser campeón según el ranking y los cruces. Cambia con cada resultado.</p></section>`}
+const champPts=mid=>String(mid).startsWith('champ:')?3:1;
+function champTour(){const id=LIVE&&LIVE.tournament&&LIVE.tournament.id;const t=CAL.find(c=>c.id===id);return t&&t.cat==='Finals'?t:null}
+function champEntrants(t,g){const D=fdr(t.id);if(!D||!D[g]||!D[g].length)return null;const R0=D[g][0].matches;if(!R0.every(m=>m.teams.every(x=>x.players.length)))return null;return R0.flatMap(m=>m.teams)}
+function champResults(){if(!PD)return;for(const mid of Object.keys(PD.picks)){if(!mid.startsWith('champ:')||PD.results[mid]!=null)continue;const[,slug,g]=mid.split(':');const t=CAL.find(c=>c.slug===slug);const x=PD.meta[mid]||{};if(!t||!x.k)continue;
+  if(TODAY<t.start)continue;const D=fdr(t.id);if(!D||!D[g])continue;const R=D[g],fm=R[R.length-1]&&R[R.length-1].matches.length===1?R[R.length-1].matches[0]:null;
+  if(!fm||fm.status!=='finished')continue;const w=fm.teams.find(z=>z.winner);if(!w)continue;const i=x.k.indexOf(pkKey(w));if(i>=0)PD.results[mid]=i}}
+function champCard(){const t=champTour();if(!t)return'';const open=TODAY<t.start,me=PG.uid;
+  const ods={MD:champOdds((fdr(t.id)||{}).MD),WD:champOdds((fdr(t.id)||{}).WD)};
+  const blk=g=>{const E=champEntrants(t,g);if(!E)return'';const mid=`champ:${t.slug}:${g}`,pk=PD.picks[mid]||{},mine=pk[me],x=PD.meta[mid]||{},w=PD.results[mid];
+    const pct=k=>{const o=(ods[g]||[]).find(z=>z.k===k);return o?Math.round(o.p*100):null};
+    if(open)return`<p class="meta" style="margin:8px 0 4px">${g==='MD'?'👨 Masculino':'👩 Femenino'}</p><div class="chg">${E.map((e,i)=>`<button class="pk ch ${mine===i?'on':''}" data-ch="${g}|${i}"><span>${esc(pName(e))}</span><small>${pct(pkKey(e))??''}${pct(pkKey(e))!=null?'%':''}</small>${mine===i?'<i>✓</i>':''}</button>`).join('')}</div>`;
+    const lab=i=>(x.l||[])[i]||'';
+    return`<p class="meta" style="margin:8px 0 4px">${g==='MD'?'👨 Masculino':'👩 Femenino'}${w!=null?` · Campeones: <b>${esc(lab(w))}</b>`:''}</p><div class="pps">${Object.keys(pk).length?Object.entries(pk).map(([u,v])=>`<span class="pp ${w==null?'':v===w?'ok':'ko'}">${w==null?'⏳':v===w?'✓':'✗'} ${esc(PD.members[u]||'?')}: ${esc(lab(v))}</span>`).join(''):'<span class="meta">Nadie apostó</span>'}</div>`};
+  const b=blk('MD')+blk('WD');if(!b)return'';
+  return`<section class="card"><h3 style="margin:0">🏆 Apuesta al campeón del ${esc(t.name)}</h3><p class="meta" style="margin:4px 0 0">${open?`Elige quién gana el torneo. Acertar vale <b>3 puntos</b>. Se cierra cuando empieza el torneo (${rng(t.start,t.end)}). Lo que eligen los demás se verá entonces.`:'Apuestas cerradas. Acertar vale 3 puntos.'}</p>${b}</section>`}
 async function porraLoad(force){if(!PG)return;if(!force&&Date.now()-PDT<30000)return;PDT=Date.now();
-  try{const r=await fetch('/api/porra?code='+encodeURIComponent(PG.code),{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);PD=d;PDT=Date.now();PERR=''}catch(e){PERR=String(e.message||e);PDT=Date.now()}
+  try{const r=await fetch('/api/porra?code='+encodeURIComponent(PG.code),{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);PD=d;PDT=Date.now();PERR='';champResults()}catch(e){PERR=String(e.message||e);PDT=Date.now()}
   if(tab==='porra')render()}
 async function porraPost(o){const r=await fetch('/api/porra',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Error');return d}
 function porraScores(){const S={};for(const u of Object.keys(PD.members))S[u]={u,n:PD.members[u],p:0,t:0};
-  for(const [mid,pk] of Object.entries(PD.picks)){const w=PD.results[mid];if(w==null)continue;for(const [u,v] of Object.entries(pk)){if(!S[u])continue;S[u].t++;if(v===w)S[u].p++}}
+  for(const [mid,pk] of Object.entries(PD.picks)){const w=PD.results[mid];if(w==null)continue;for(const [u,v] of Object.entries(pk)){if(!S[u])continue;S[u].t++;if(v===w)S[u].p+=champPts(mid)}}
   return Object.values(S).sort((a,b)=>b.p-a.p||a.t-b.t||a.n.localeCompare(b.n))}
 function rPorra(){
   if(!PG){view.innerHTML=`<section class="card glass pintro"><div class="pbig">🎯</div><h2>Vuestra porra de pádel</h2>
@@ -1076,7 +1123,8 @@ function rPorra(){
     ${sc.length<2?'<p class="meta" style="margin:8px 0 0">Comparte el código para que se una alguien más.</p>':''}</section>`;
   if(PV==='s'){const R=ss.rows.filter(r=>r.done).reverse();
     h+=R.length?`<h3 class="ph">Ganadores de cada torneo</h3><section class="card plist">${R.map(r=>{const mine=r.sc.find(x=>x.u===me);return`<div class="pr2"><div><b>${r.live?'⏳':'🏆'} ${esc(r.c.name)}</b><small>${r.win.length?(r.live?'Va ganando ':'Ganó ')+esc(r.win.map(x=>x.n).join(' y '))+` (${r.win[0].p} acierto${r.win[0].p===1?'':'s'})`:'Nadie acertó'}${mine?` · Tú: ${mine.p} de ${mine.t}`:''}</small></div></div>`}).join('')}</section>`:'<p class="note">Cuando acabe el primer torneo con apuestas, aquí saldrá quién lo ganó.</p>';
-    h+=`<p class="note">Temporada: suma de aciertos de todos los torneos. 🏆 = torneos ganados en la porra.</p>`}
+    h+=`<p class="note">Temporada: suma de puntos de todos los torneos (1 por partido acertado, 3 por acertar un campeón). 🏆 = torneos ganados en la porra.</p>`}
+  champResults();h+=champCard();
   const ms=((LIVE&&LIVE.matches)||[]);
   const up=ms.filter(m=>m.status==='upcoming'&&m.teams.every(t=>t.players.length));
   const others=u=>Object.entries(PD.picks[u]||{});
@@ -1085,7 +1133,7 @@ function rPorra(){
     const side=(t,i)=>`<button class="pk ${mine===i?'on':''}" data-pk="${esc(m.id)}|${i}"><span class="avs">${t.players.map((p,j)=>av(p,fla(t,j))).join('')}</span><span>${esc(t.players.map(surname).join(' / '))}</span>${mine===i?'<i>✓</i>':''}</button>`;
     return`<div class="card pm"><div class="meta"><span>${esc(tr(m.round))}</span><span>${esc(hw(m.when||''))}</span><span>${esc(tr(m.court||''))}</span></div><div class="pks">${side(m.teams[0],0)}<em>vs</em>${side(m.teams[1],1)}</div>${probBar(m,1)}${ot.length?`<p class="meta pot">✓ Ya ha elegido: ${ot.join(', ')} (se verá cuando empiece)</p>`:''}</div>`}).join('')
     :`<div class="card empty">No quedan partidos por empezar ${DAY?'ese día':'hoy'}. Para apostar partidos de otro día, cámbialo en Directo.</div>`;
-  const done=Object.keys(PD.picks).filter(mid=>!up.some(m=>m.id===mid)).sort((a,b)=>((PD.meta[b]||{}).d||0)-((PD.meta[a]||{}).d||0)).slice(0,25);
+  const done=Object.keys(PD.picks).filter(mid=>!mid.startsWith('champ:')&&!up.some(m=>m.id===mid)).sort((a,b)=>((PD.meta[b]||{}).d||0)-((PD.meta[a]||{}).d||0)).slice(0,25);
   if(done.length){h+=`<h3 class="ph">Vuestras apuestas</h3><section class="card plist">`+done.map(mid=>{const x=PD.meta[mid]||{},w=PD.results[mid],lm=ms.find(m=>m.id===mid);
       const st=w!=null?'':lm&&lm.status==='live'?'<span class="live">En juego</span>':'<span class="meta">Pendiente</span>';
       const lab=i=>i===0?x.a:x.b;
@@ -1102,6 +1150,10 @@ async function porraClick(b){
       try{if(navigator.share){await navigator.share({title:'Por3 · Porra',text,url});return}}catch(e){return}
       try{await navigator.clipboard.writeText(text+' '+url);toast('Copiado, ya puedes pegarlo')}catch(e){toast('Código: '+PD.code)}return}
     if(b.id==='pleave'){if(!confirmLeave())return;PG=null;PD=null;PDT=0;PERR='';store.set('por3-porra',null);render();return}
+    if(b.dataset.ch){const t=champTour();if(!t)return;const[g,i]=b.dataset.ch.split('|');const E=champEntrants(t,g);if(!E)return;const mid=`champ:${t.slug}:${g}`;
+      const meta={a:g==='MD'?'Campeón masculino':'Campeona femenina',b:'',r:t.name,t:t.slug,l:E.map(pName),k:E.map(pkKey)};
+      (PD.picks[mid]=PD.picks[mid]||{})[PG.uid]=+i;PD.meta[mid]=PD.meta[mid]||{...meta,d:Date.now()};render();
+      await porraPost({action:'pick',code:PG.code,uid:PG.uid,mid,pick:+i,meta});toast('Apuntado ✓');porraLoad(true);return}
     if(b.dataset.pk){const[mid,i]=b.dataset.pk.split('|');const m=((LIVE&&LIVE.matches)||[]).find(x=>x.id===mid);if(!m)return;
       const nm=t=>t.players.map(surname).join(' / ');
       (PD.picks[mid]=PD.picks[mid]||{})[PG.uid]=+i;PD.meta[mid]=PD.meta[mid]||{a:nm(m.teams[0]),b:nm(m.teams[1]),r:tr(m.round),d:Date.now(),t:curSlugP()};render();
@@ -1176,7 +1228,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.day){const n=b.dataset.day;const act=(LIVE.days||[]).find(d=>d.active);DAY=act&&String(act.n)===n?null:n;LIVE={...LIVE,matches:[]};PREV={};showAll=false;render();startPoll();return}
   if(b.dataset.unfav){FAV.delete(b.dataset.unfav);saveFav();render();return}
   if(b.id==='notif'){askNotify();return}
-  if(['pcreate','pjoin','pshare','pleave'].includes(b.id)||b.dataset.pk){porraClick(b);return}
+  if(['pcreate','pjoin','pshare','pleave'].includes(b.id)||b.dataset.pk||b.dataset.ch){porraClick(b);return}
   if(b.id==='hsearch'){go('buscar');setTimeout(()=>{const q=$('#q');if(q)q.focus()},60);return}
   if(b.dataset.pl){PL=b.dataset.pl;Q='';const q=$('#q');if(q)q.value='';drawRes();drawProf();loadPL(PL);scrollTo(0,0);return}
   if(b.dataset.dk){DRAW.k=b.dataset.dk;render();return}
