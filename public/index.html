@@ -316,7 +316,7 @@ details.mini{padding:10px 14px}details.mini summary{font-size:15px}
 .cg+.cg{margin-top:2px}
 @media(min-width:900px){
   .app{max-width:1040px}
-  #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}
+  #view{display:grid;align-content:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}
   #view>*{grid-column:1/-1}
   #view>.cg,#view>.tr,#view>.pm{grid-column:auto}
   .rkl{columns:2;column-gap:22px}.rkr{break-inside:avoid}.rkmore{column-span:all}
@@ -352,6 +352,35 @@ nav button[aria-current=page]{color:var(--acc);box-shadow:inset 0 3px 0 var(--ac
 .fvi{border-radius:3px}
 .pk{background:#141824;border-color:rgba(255,255,255,.12);border-radius:3px;color:#eef2f7}.pk.on{border-color:var(--acc);background:rgba(0,240,200,.1);box-shadow:none}.pk i{color:var(--acc)}
 .tr .cdown b,.cdown b{color:var(--acc)}.rkr .pos.top{color:var(--acc)}
+
+/* ==== Ordenador: barra lateral y más columnas ==== */
+@media(min-width:1100px){
+  .app{max-width:1480px;margin:0 auto;border-radius:0;box-shadow:none;overflow:visible;min-height:100vh;display:grid;grid-template-columns:210px minmax(0,1fr);grid-template-rows:auto 1fr;background:transparent}
+  header{grid-column:2;padding:18px 84px 14px 28px}
+  .hsearch{right:28px!important}
+  main{grid-column:2;padding:20px 28px 40px}
+  nav{grid-column:1;grid-row:1/3;position:sticky!important;top:0;left:auto!important;bottom:auto!important;transform:none!important;width:auto!important;height:100vh;display:flex!important;flex-direction:column;gap:4px;padding:84px 12px 20px!important;border-top:0!important;border-right:1px solid rgba(0,240,200,.18);border-radius:0!important;background:#07080c!important;box-shadow:none!important}
+  nav::before{content:"POR3";position:absolute;top:24px;left:22px;font:900 28px "Barlow Condensed",Barlow,sans-serif;letter-spacing:.04em;color:#fff}
+  nav::after{content:"Pádel en directo";position:absolute;top:58px;left:22px;font:600 11px Barlow,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+  nav button{display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:48px;padding:0 14px;border-radius:4px;font-size:13px!important;text-align:left}
+  nav button svg{width:22px;height:22px;flex:none}
+  nav button:hover{background:rgba(255,255,255,.04);color:#eef2f7}
+  nav button[aria-current=page]{background:rgba(0,240,200,.08);box-shadow:inset 3px 0 0 var(--acc)!important}
+  nav button[aria-current=page]::after{display:none}
+  header .brand{display:none}
+  #view{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;align-content:start}
+  #view>.oddc{grid-column:auto}
+  #view>details.mini{grid-column:auto}
+  #view>:empty{display:none}
+  #pinv{max-width:420px}
+  .cqw{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}.cqw>.oddc{order:2;position:sticky;top:20px}
+  .sheet>div{width:min(720px,100%)}
+  .tv{left:0}
+}
+@media(min-width:1500px){
+  #view{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rkl{columns:3}
+}
 </style>
 </head>
 <body>
@@ -803,7 +832,7 @@ function rCuadro(){
   else{
     const rounds=DRAW.data.draw[DRAW.g]||[];
     if(!rounds.length)h+=t.cat==='Finals'?`<div class="card"><p style="margin:0 0 6px"><b>El sorteo aún no se ha publicado.</b> ${faltan(t)>0?`Empieza en ${faltan(t)} días.`:''} En cuanto se sortee, aquí verás los cuartos, las semis y la final.</p>${finqHTML()}</div>`:'<div class="card empty">El cuadro principal aún no ha empezado.</div>';
-    else h+=(t.cat==='Finals'?oddsCard(t):'')+bracket(rounds)+(PFS[t.slug]?`<p style="text-align:center;margin:12px 0 0"><a class="btn ghost sm pfl" href="https://www.padelfip.com/es/eventos/${PFS[t.slug]}/?tab=Cuadros" target="_blank" rel="noopener">Ver el cuadro oficial completo en padelfip ↗</a></p>`:'')+`<p class="note">Cuadro principal de ${esc(t.name)}. Las parejas que entran directamente en una ronda aparecen cuando su partido entra en el orden de juego. Desliza hacia los lados para avanzar de ronda y toca un partido para ver sus estadísticas.</p>`;
+    else h+=`<div class="cqw">${t.cat==='Finals'?oddsCard(t):''}<div>${bracket(rounds)}</div></div>`+(PFS[t.slug]?`<p style="text-align:center;margin:12px 0 0"><a class="btn ghost sm pfl" href="https://www.padelfip.com/es/eventos/${PFS[t.slug]}/?tab=Cuadros" target="_blank" rel="noopener">Ver el cuadro oficial completo en padelfip ↗</a></p>`:'')+`<p class="note">Cuadro principal de ${esc(t.name)}. Las parejas que entran directamente en una ronda aparecen cuando su partido entra en el orden de juego. Desliza hacia los lados para avanzar de ronda y toca un partido para ver sus estadísticas.</p>`;
   }
   view.innerHTML=h;
 }
@@ -1095,9 +1124,9 @@ function oddsHTML(rounds,lim){const O=champOdds(rounds);if(!O)return'';const L=l
   return`<div class="odds">${L.map((x,i)=>`<div class="od"><span class="odn">${i===0&&x.p>0?'👑 ':''}${esc(x.n)}</span><span class="odb"><i style="width:${Math.max(1.5,x.p*100)}%"></i></span><b>${x.p<.005?(x.p===0?'—':'<1%'):Math.round(x.p*100)+'%'}</b></div>`).join('')}</div>`}
 function oddsCard(t,both){const D=fdr(t.id);if(!D)return'';
   if(both){const m=oddsHTML(D.MD,3),f=oddsHTML(D.WD,3);if(!m&&!f)return'';
-    return`<section class="card"><h3 style="margin:0 0 6px">🔮 Favoritos al título</h3><div class="odd2"><div><small class="meta">Masculino</small>${m}</div><div><small class="meta">Femenino</small>${f}</div></div><p class="meta" style="margin:6px 0 0">Según el ranking y los cruces del cuadro. Más en la pestaña Cuadro.</p></section>`}
+    return`<section class="card oddc"><h3 style="margin:0 0 6px">🔮 Favoritos al título</h3><div class="odd2"><div><small class="meta">Masculino</small>${m}</div><div><small class="meta">Femenino</small>${f}</div></div><p class="meta" style="margin:6px 0 0">Según el ranking y los cruces del cuadro. Más en la pestaña Cuadro.</p></section>`}
   const o=oddsHTML(D[DRAW.g]);if(!o)return'';
-  return`<section class="card"><h3 style="margin:0 0 6px">🔮 ¿Quién ganará el ${esc(t.name)}?</h3>${o}<p class="meta" style="margin:6px 0 0">Probabilidad de ser campeón según el ranking y los cruces. Cambia con cada resultado.</p></section>`}
+  return`<section class="card oddc"><h3 style="margin:0 0 6px">🔮 ¿Quién ganará el ${esc(t.name)}?</h3>${o}<p class="meta" style="margin:6px 0 0">Probabilidad de ser campeón según el ranking y los cruces. Cambia con cada resultado.</p></section>`}
 const champPts=mid=>String(mid).startsWith('champ:')?3:1;
 function champTour(){const id=LIVE&&LIVE.tournament&&LIVE.tournament.id;const t=CAL.find(c=>c.id===id);return t&&t.cat==='Finals'?t:null}
 function champEntrants(t,g){const D=fdr(t.id);if(!D||!D[g]||!D[g].length)return null;const R0=D[g][0].matches;if(!R0.every(m=>m.teams.every(x=>x.players.length)))return null;return R0.flatMap(m=>m.teams)}
