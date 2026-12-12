@@ -1,15 +1,30 @@
-# Reloj de Por3: cada 5 minutos pide a la web que revise los partidos y mande los avisos.
+# Reloj de Por3: revisa los partidos cada 30 segundos y manda los avisos.
+# GitHub no cumple el "cada 5 minutos" (a veces tarda más de una hora en lanzarlo),
+# así que cada ejecución se queda en marcha ~100 minutos revisando cada 30 s.
+# Cuando arranca una nueva, la anterior se cancela: siempre hay una sola funcionando.
 name: Avisos Por3
 on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+concurrency:
+  group: avisos-por3
+  cancel-in-progress: true
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 110
     steps:
-      - name: Revisar partidos y avisar
-        run: curl -sS --max-time 60 "https://bandeja-live-puce.vercel.app/api/tick" || true
       - name: Guardar la temporada (cara a cara)
         run: curl -sS --max-time 60 "https://bandeja-live-puce.vercel.app/api/season" || true
+      - name: Revisar partidos y avisar cada 30 s
+        run: |
+          end=$(( $(date +%s) + 100*60 ))
+          n=0
+          while [ $(date +%s) -lt $end ]; do
+            curl -sS --max-time 25 "https://bandeja-live-puce.vercel.app/api/tick" -o /tmp/r.json || true
+            n=$((n+1))
+            if [ $((n % 20)) -eq 0 ]; then echo "$(date -u +%H:%M) $(head -c 200 /tmp/r.json)"; fi
+            if [ $((n % 120)) -eq 0 ]; then curl -sS --max-time 60 "https://bandeja-live-puce.vercel.app/api/season" -o /dev/null || true; fi
+            sleep 30
+          done
