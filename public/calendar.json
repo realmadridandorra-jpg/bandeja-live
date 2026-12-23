@@ -1,5 +1,390 @@
 {
-  "nota": "Torneos que se añaden solos a la app (por ejemplo, la temporada 2027). Cada torneo: slug único (p. ej. riyadh-2027), name, cat (P1/P2/Major/Finals), city, id del marcador oficial (FIP-2027-...), start, end (AAAA-MM-DD), days, tz (zona horaria), geo [lat, lng] y cc (código de país de 2 letras).",
-  "updated": "2026-12-06",
-  "tournaments": []
+ "nota": "Calendario 2027 de Premier Padel (padelfip.com). La app lo lee sola.",
+ "updated": "2026-12-23",
+ "tournaments": [
+  {
+   "slug": "abu-dhabi-2027",
+   "name": "Abu Dhabi",
+   "cat": "P1",
+   "city": "Abu Dabi, Emiratos Árabes",
+   "id": "FIP-2027-0707",
+   "start": "2027-02-15",
+   "end": "2027-02-21",
+   "days": 7,
+   "tz": "Asia/Dubai",
+   "geo": [
+    24.45,
+    54.38
+   ],
+   "cc": "AE"
+  },
+  {
+   "slug": "gijon-2027",
+   "name": "Gijón",
+   "cat": "P2",
+   "city": "Gijón, España",
+   "id": "FIP-2027-0905",
+   "start": "2027-03-01",
+   "end": "2027-03-07",
+   "days": 7,
+   "tz": "Europe/Madrid",
+   "geo": [
+    43.54,
+    -5.66
+   ],
+   "cc": "ES"
+  },
+  {
+   "slug": "cancun-2027",
+   "name": "Cancún",
+   "cat": "P2",
+   "city": "Cancún, México",
+   "id": "FIP-2027-1105",
+   "start": "2027-03-15",
+   "end": "2027-03-21",
+   "days": 7,
+   "tz": "America/Cancun",
+   "geo": [
+    21.16,
+    -86.85
+   ],
+   "cc": "MX"
+  },
+  {
+   "slug": "miami-2027",
+   "name": "Miami",
+   "cat": "P1",
+   "city": "Miami, EE. UU.",
+   "id": "FIP-2027-1207",
+   "start": "2027-03-22",
+   "end": "2027-03-28",
+   "days": 7,
+   "tz": "America/New_York",
+   "geo": [
+    25.76,
+    -80.19
+   ],
+   "cc": "US"
+  },
+  {
+   "slug": "qatar-2027",
+   "name": "Qatar Major",
+   "cat": "Major",
+   "city": "Doha, Catar",
+   "id": "FIP-2027-1414",
+   "start": "2027-04-05",
+   "end": "2027-04-10",
+   "days": 6,
+   "tz": "Asia/Qatar",
+   "geo": [
+    25.29,
+    51.53
+   ],
+   "cc": "QA"
+  },
+  {
+   "slug": "newgiza-2027",
+   "name": "Giza",
+   "cat": "P2",
+   "city": "Giza, Egipto",
+   "id": "FIP-2027-4401",
+   "start": "2027-04-12",
+   "end": "2027-04-17",
+   "days": 6,
+   "tz": "Africa/Cairo",
+   "geo": [
+    30.01,
+    31.21
+   ],
+   "cc": "EG"
+  },
+  {
+   "slug": "brussels-2027",
+   "name": "Bruselas",
+   "cat": "P2",
+   "city": "Bruselas, Bélgica",
+   "id": "FIP-2027-1701",
+   "start": "2027-04-19",
+   "end": "2027-04-25",
+   "days": 7,
+   "tz": "Europe/Brussels",
+   "geo": [
+    50.85,
+    4.35
+   ],
+   "cc": "BE"
+  },
+  {
+   "slug": "asuncion-2027",
+   "name": "Asunción",
+   "cat": "P2",
+   "city": "Asunción, Paraguay",
+   "id": "FIP-2027-2111",
+   "start": "2027-05-03",
+   "end": "2027-05-09",
+   "days": 7,
+   "tz": "America/Asuncion",
+   "geo": [
+    -25.26,
+    -57.58
+   ],
+   "cc": "PY"
+  },
+  {
+   "slug": "buenos-aires-2027",
+   "name": "Buenos Aires",
+   "cat": "P1",
+   "city": "Buenos Aires, Argentina",
+   "id": "FIP-2027-2209",
+   "start": "2027-05-10",
+   "end": "2027-05-16",
+   "days": 7,
+   "tz": "America/Argentina/Buenos_Aires",
+   "geo": [
+    -34.6,
+    -58.38
+   ],
+   "cc": "AR"
+  },
+  {
+   "slug": "italy-2027",
+   "name": "Italy Major",
+   "cat": "Major",
+   "city": "Roma, Italia",
+   "id": "FIP-2027-2801",
+   "start": "2027-05-31",
+   "end": "2027-06-06",
+   "days": 7,
+   "tz": "Europe/Rome",
+   "geo": [
+    41.9,
+    12.5
+   ],
+   "cc": "IT"
+  },
+  {
+   "slug": "bordeaux-2027",
+   "name": "Burdeos",
+   "cat": "P2",
+   "city": "Burdeos, Francia",
+   "id": "FIP-2027-2401",
+   "start": "2027-06-14",
+   "end": "2027-06-20",
+   "days": 7,
+   "tz": "Europe/Paris",
+   "geo": [
+    44.84,
+    -0.58
+   ],
+   "cc": "FR"
+  },
+  {
+   "slug": "valladolid-2027",
+   "name": "Valladolid",
+   "cat": "P2",
+   "city": "Valladolid, España",
+   "id": "FIP-2027-3801",
+   "start": "2027-06-28",
+   "end": "2027-07-04",
+   "days": 7,
+   "tz": "Europe/Madrid",
+   "geo": [
+    41.65,
+    -4.72
+   ],
+   "cc": "ES"
+  },
+  {
+   "slug": "valencia-2027",
+   "name": "Valencia",
+   "cat": "P1",
+   "city": "Valencia, España",
+   "id": "FIP-2027-2403",
+   "start": "2027-07-12",
+   "end": "2027-07-18",
+   "days": 7,
+   "tz": "Europe/Madrid",
+   "geo": [
+    39.47,
+    -0.38
+   ],
+   "cc": "ES"
+  },
+  {
+   "slug": "munich-2027",
+   "name": "Múnich",
+   "cat": "P2",
+   "city": "Múnich, Alemania",
+   "id": "FIP-2027-3910",
+   "start": "2027-07-19",
+   "end": "2027-07-25",
+   "days": 7,
+   "tz": "Europe/Berlin",
+   "geo": [
+    48.14,
+    11.58
+   ],
+   "cc": "DE"
+  },
+  {
+   "slug": "london-2027",
+   "name": "Londres",
+   "cat": "P1",
+   "city": "Londres, Reino Unido",
+   "id": "FIP-2027-3208",
+   "start": "2027-08-02",
+   "end": "2027-08-08",
+   "days": 7,
+   "tz": "Europe/London",
+   "geo": [
+    51.51,
+    -0.13
+   ],
+   "cc": "GB"
+  },
+  {
+   "slug": "madrid-2027",
+   "name": "Madrid",
+   "cat": "P1",
+   "city": "Madrid, España",
+   "id": "FIP-2027-2902",
+   "start": "2027-08-30",
+   "end": "2027-09-05",
+   "days": 7,
+   "tz": "Europe/Madrid",
+   "geo": [
+    40.42,
+    -3.7
+   ],
+   "cc": "ES"
+  },
+  {
+   "slug": "paris-2027",
+   "name": "Paris Major",
+   "cat": "Major",
+   "city": "París, Francia",
+   "id": "FIP-2027-3604",
+   "start": "2027-09-06",
+   "end": "2027-09-12",
+   "days": 7,
+   "tz": "Europe/Paris",
+   "geo": [
+    48.86,
+    2.35
+   ],
+   "cc": "FR"
+  },
+  {
+   "slug": "malaga-2027",
+   "name": "Málaga",
+   "cat": "P1",
+   "city": "Málaga, España",
+   "id": "FIP-2027-2802",
+   "start": "2027-09-20",
+   "end": "2027-09-26",
+   "days": 7,
+   "tz": "Europe/Madrid",
+   "geo": [
+    36.72,
+    -4.42
+   ],
+   "cc": "ES"
+  },
+  {
+   "slug": "rotterdam-2027",
+   "name": "Róterdam",
+   "cat": "P2",
+   "city": "Róterdam, Países Bajos",
+   "id": "FIP-2027-3701",
+   "start": "2027-09-27",
+   "end": "2027-10-03",
+   "days": 7,
+   "tz": "Europe/Amsterdam",
+   "geo": [
+    51.92,
+    4.48
+   ],
+   "cc": "NL"
+  },
+  {
+   "slug": "milano-2027",
+   "name": "Milán",
+   "cat": "P1",
+   "city": "Milán, Italia",
+   "id": "FIP-2027-4902",
+   "start": "2027-10-04",
+   "end": "2027-10-10",
+   "days": 7,
+   "tz": "Europe/Rome",
+   "geo": [
+    45.46,
+    9.19
+   ],
+   "cc": "IT"
+  },
+  {
+   "slug": "durban-2027",
+   "name": "Durban",
+   "cat": "P1",
+   "city": "Durban, Sudáfrica",
+   "id": "FIP-2027-4415",
+   "start": "2027-10-25",
+   "end": "2027-10-31",
+   "days": 7,
+   "tz": "Africa/Johannesburg",
+   "geo": [
+    -29.86,
+    31.02
+   ],
+   "cc": "ZA"
+  },
+  {
+   "slug": "dubai-2027",
+   "name": "Dubái",
+   "cat": "P1",
+   "city": "Dubái, Emiratos Árabes",
+   "id": "FIP-2027-4501",
+   "start": "2027-11-08",
+   "end": "2027-11-14",
+   "days": 7,
+   "tz": "Asia/Dubai",
+   "geo": [
+    25.2,
+    55.27
+   ],
+   "cc": "AE"
+  },
+  {
+   "slug": "mexico-2027",
+   "name": "Mexico Major",
+   "cat": "Major",
+   "city": "México",
+   "id": "FIP-2027-4801",
+   "start": "2027-11-22",
+   "end": "2027-11-28",
+   "days": 7,
+   "tz": "America/Mexico_City",
+   "geo": [
+    19.43,
+    -99.13
+   ],
+   "cc": "MX"
+  },
+  {
+   "slug": "finals-2027",
+   "name": "Premier Padel Finals",
+   "cat": "Finals",
+   "city": "Barcelona, España",
+   "id": "FIP-2027-5101",
+   "start": "2027-12-06",
+   "end": "2027-12-12",
+   "days": 7,
+   "tz": "Europe/Madrid",
+   "geo": [
+    41.39,
+    2.17
+   ],
+   "cc": "ES"
+  }
+ ]
 }
